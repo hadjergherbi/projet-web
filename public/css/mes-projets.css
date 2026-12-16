@@ -1,0 +1,69 @@
+/* ===== Page « Mes projets et intentions » ===== */
+
+.mes-projets .carte { overflow: visible; }
+
+/* Barre du haut : filtres + recherche */
+.barre-filtres {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 16px 20px;
+}
+.filtres, .outils { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.filtre {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+    border: 1px solid #E7DCD9; border-radius: 999px; background: #FFFFFF; color: #4B3B3F;
+    font: inherit; font-weight: 500; cursor: pointer;
+}
+.filtre:hover { background: #F3ECEA; }
+.filtre[aria-pressed="true"] { background: var(--grenat); border-color: var(--grenat); color: #FFFFFF; }
+.filtre-nombre {
+    min-width: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px;
+    background: #F3ECEA; color: #4B3B3F; font-size: 12px; text-align: center;
+}
+.filtre[aria-pressed="true"] .filtre-nombre { background: rgba(255, 255, 255, 0.2); color: #FFFFFF; }
+.filtre:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+
+.recherche input {
+    width: 260px; min-height: 44px; box-sizing: border-box; padding: 0 12px;
+    border: 1px solid #CFC2BF; border-radius: 8px; font: inherit; background: #FFFFFF;
+}
+.recherche input:focus { outline: 3px solid var(--rose); border-color: var(--bordeaux); }
+
+/* Le tableau */
+.tableau-defile { overflow-x: auto; border-top: 1px solid #E7DCD9; }
+.tableau { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+.tableau thead tr { background: #FAF7F6; border-bottom: 1px solid #E7DCD9; }
+.tableau th[scope="col"] {
+    padding: 10px 12px; font-size: 12px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 0.06em; color: #6B5F62;
+}
+.tableau th[scope="col"]:first-child { padding-left: 20px; }
+.tableau tbody tr { border-bottom: 1px solid #F0E7E4; }
+.tableau tbody tr:hover { background: #FAF5F3; }
+.tableau td { padding: 14px 12px; color: #4B3B3F; vertical-align: middle; }
+.cellule-projet { padding: 14px 12px 14px 20px; font-weight: 600; max-width: 340px; text-align: left; }
+.cellule-projet a { color: var(--texte); text-decoration: none; }
+.cellule-projet a:hover { color: var(--carmin); text-decoration: underline; }
+.cellule-detail { display: block; font-size: 14px; font-weight: 400; color: #6B5F62; }
+.cellule-action { position: relative; text-align: right; padding-right: 20px !important; }
+.bouton-menu { min-height: 40px; padding: 0 10px; letter-spacing: 1px; }
+
+/* Menu « ••• » d'une ligne */
+.menu-ligne {
+    position: absolute; right: 20px; top: 54px; z-index: 5; min-width: 240px; padding: 6px; text-align: left;
+    background: #FFFFFF; border: 1px solid #E7DCD9; border-radius: 10px; box-shadow: 0 12px 32px rgba(31, 20, 22, 0.18);
+}
+.menu-ligne a {
+    display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px;
+    color: #4B3B3F; font-weight: 500; text-decoration: none;
+}
+.menu-ligne a:hover { background: #F3ECEA; }
+.menu-ligne a:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+
+/* Aucun résultat */
+.aucun { padding: 40px 20px; text-align: center; border-top: 1px solid #E7DCD9; }
+.aucun p { margin: 0 0 4px; color: #6B5F62; }
+.aucun .aucun-titre { font-weight: 600; color: var(--texte); }
+.aucun a, .aucun button { margin-top: 16px; }
+
+.pied-tableau { margin: 0; padding: 12px 20px; border-top: 1px solid #E7DCD9; color: #6B5F62; font-size: 14px; }

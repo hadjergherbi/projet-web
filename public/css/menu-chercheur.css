@@ -1,0 +1,211 @@
+/* Le corps : barre à gauche, contenu à droite */
+.espace {
+    display: flex;
+    align-items: stretch;
+    min-height: 100vh;
+    background-color: #F8F6F5;
+}
+
+.espace-contenu {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* La barre latérale reste visible quand on fait défiler */
+.menu-lateral {
+    flex: 0 0 300px;
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px 16px;
+    background-color: #FFFFFF;
+    border-right: 1px solid #E7DCD9;
+}
+
+/* Logo en haut */
+.menu-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 4px;
+    text-decoration: none;
+}
+.menu-logo-sous {
+    display: block;
+    font-size: 13px;
+    color: var(--texte-doux);
+}
+
+/* Les liens du menu */
+.menu-liens {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.menu-liens a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    color: #4B3B3F;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.menu-liens a:hover {
+    background-color: #F3ECEA;
+}
+.menu-liens a[aria-current="page"] {
+    background-color: var(--pale);
+    border-left-color: var(--grenat);
+    color: var(--grenat);
+    font-weight: 600;
+}
+.menu-liens a:focus-visible,
+.menu-sortie:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 1px;
+}
+
+/* Le bas de la barre : profil + déconnexion */
+.menu-bas {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.menu-profil {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background-color: #FFFFFF;
+    border: 1px solid #E7DCD9;
+    border-radius: 12px;
+}
+.menu-profil .avatar {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+}
+.menu-profil-texte {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+}
+.menu-profil-nom {
+    font-weight: 600;
+    color: var(--texte);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.menu-profil-role {
+    font-size: 13px;
+    color: var(--texte-doux);
+}
+.menu-sortie {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    color: #4B3B3F;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+}
+.menu-sortie:hover {
+    background-color: #F3ECEA;
+}
+
+/* Sur petit écran : la barre passe en haut, les liens se suivent */
+@media (max-width: 900px) {
+    .espace {
+        flex-direction: column;
+    }
+    .menu-lateral {
+        flex: 0 0 auto;
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid #E7DCD9;
+    }
+    .menu-bas {
+        margin-top: 0;
+    }
+}
+/* ===== Composants communs à toutes les pages de l'espace chercheur ===== */
+
+/* La page : zone à droite de la barre latérale */
+.page-chercheur {
+    box-sizing: border-box;
+    max-width: 1100px;
+    padding: 32px 40px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.page-haut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+.page-haut h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.2; color: var(--grenat); }
+.page-sous-titre { margin: 0; color: #6B5F62; }
+
+/* La carte blanche */
+.carte {
+    box-sizing: border-box;
+    background: #FFFFFF;
+    border: 1px solid #E7DCD9;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(31, 20, 22, 0.05);
+}
+
+/* Les boutons */
+.bouton-clair, .bouton-vert, .bouton-fonce {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 18px; box-sizing: border-box;
+    border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.bouton-clair { background: #FFFFFF; color: var(--grenat); border: 1px solid #CFC2BF; }
+.bouton-clair:hover { background: var(--pale); }
+.bouton-vert { background: #059669; color: #FFFFFF; border: 1px solid #059669; }
+.bouton-vert:hover { background: #047857; }
+.bouton-fonce { background: var(--grenat); color: #FFFFFF; border: 1px solid var(--grenat); }
+.bouton-fonce:hover { background: var(--bordeaux); }
+.bouton-clair:focus-visible, .bouton-vert:focus-visible, .bouton-fonce:focus-visible {
+    outline: 3px solid var(--rose); outline-offset: 1px;
+}
+
+/* Pastille d'état avec un point de couleur */
+.pastille-etat {
+    display: inline-flex; align-items: center; gap: 8px; padding: 2px 10px;
+    border-radius: 999px; background: #F8F6F5; border: 1px solid #E7DCD9;
+    font-size: 14px; font-weight: 500; white-space: nowrap;
+}
+.pastille-point { width: 8px; height: 8px; border-radius: 4px; display: inline-block; }
+
+@media (max-width: 900px) {
+    .page-chercheur { padding: 24px 16px 40px; }
+}
+
+/* La carte de profil en bas du menu est un lien vers « Mon compte » */
+a.menu-profil { text-decoration: none; color: inherit; }
+a.menu-profil:hover { background-color: #FAF7F6; }

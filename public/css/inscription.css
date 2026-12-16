@@ -1,0 +1,109 @@
+/* Page d'inscription (elle utilise aussi connexion.css) */
+.inscription-boite {
+    max-width: 560px;
+}
+
+.ligne {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.ligne .champ {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+/* Choix du profil : deux cartes */
+.profils {
+    border: 0;
+    margin: 0 0 20px;
+    padding: 0;
+}
+
+.profils legend {
+    padding: 0;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.profils-cartes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.profil {
+    flex: 1 1 240px;
+    min-width: 0;
+    box-sizing: border-box;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px;
+    border: 1.5px solid var(--texte-doux);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.profil input {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    margin: 2px 0 0;
+    accent-color: var(--grenat);
+}
+
+/* La carte du profil choisi est mise en valeur */
+.profil:has(input:checked) {
+    background: var(--pale);
+    border-color: var(--grenat);
+    box-shadow: 0 0 0 1px var(--grenat);
+}
+
+.profil-nom {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+
+.profil-texte {
+    display: block;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--texte-doux);
+}
+
+/* Listes déroulantes, comme les champs de texte */
+.champ select {
+    width: 100%;
+    height: 56px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1.5px solid var(--texte-doux);
+    border-radius: 4px;
+    background: white;
+    font: inherit;
+}
+
+.champ select:focus {
+    outline: 3px solid var(--texte);
+    outline-offset: 2px;
+}
+
+/* Textes d'aide et d'erreur sous les champs */
+.aide {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: var(--texte-doux);
+}
+
+.aide-mdp {
+    margin: 0 0 20px;
+}
+
+.erreur-champ {
+    margin: 8px 0 0;
+    font-weight: 600;
+    color: var(--bordeaux);
+}

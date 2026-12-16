@@ -56,13 +56,22 @@ a:focus-visible {
     color: var(--texte);
 
 }
-.logo-sigle{
-    display:block;
+/* Le sigle PNSPU : grand et gras */
+.logo-sigle {
+    display: block;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--grenat);
+}
+
+/* Le nom complet : petit, en dessous du sigle */
+.logo-nom {
+    display: block;
     max-width: 175px;
     font-size: 13px;
     line-height: 1.2;
     color: var(--texte-doux);
-
 }
 .compte {
     display:flex;
@@ -612,6 +621,44 @@ a:focus-visible {
     color: var(--grenat);
     margin-bottom: 10px;
 }
+
+/* Menu de l'espace chercheur */
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    color: var(--grenat);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+.menu a:hover { background-color: var(--pale); }
+.menu a[aria-current="page"] {
+    font-weight: 700;
+    background-color: var(--pale);
+    border-bottom-color: var(--grenat);
+}
+
+/* Avatar avec les initiales */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--grenat);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+}
+/* Sur téléphone : le grand titre est plus petit */
 @media (max-width: 600px) {
     .presentation h1 {
         font-size: 40px;

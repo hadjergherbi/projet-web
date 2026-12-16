@@ -15,4 +15,9 @@ class Database
         }
         return self::$connexion;
     }
+     // Ferme la connexion à la base
+    public static function deconnecter()
+    {
+        self::$connexion = null;
+    }
 }

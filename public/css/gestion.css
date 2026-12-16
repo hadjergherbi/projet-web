@@ -1,0 +1,146 @@
+/* ===== Espace du gestionnaire d'établissement ===== */
+
+/* La page est un peu plus large que celle du chercheur */
+.gestion { max-width: 1200px; }
+
+/* ---------- Haut de page ---------- */
+.g-haut-droite { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* Les 3 boutons de période (ce sont des liens) */
+.g-periodes { display: flex; padding: 4px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E7DCD9; }
+.g-periodes a {
+    display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 7px;
+    color: #4B3B3F; font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.g-periodes a:hover { background: #F3ECEA; }
+.g-periodes a[aria-current="true"] { background: var(--grenat); color: #FFFFFF; }
+
+/* ---------- La ligne « À traiter » ---------- */
+.g-atraiter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 16px; }
+.g-point { display: inline-flex; align-items: center; gap: 8px; color: var(--grenat); font-weight: 600; text-decoration: none; }
+.g-point:hover { text-decoration: underline; }
+.g-nombre {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px;
+    padding: 0 6px; box-sizing: border-box; border-radius: 11px; font-size: 13px;
+}
+.g-orange { background: #FEF3C7; color: #92400E; }
+.g-rouge { background: #FEE2E2; color: #B91C1C; }
+
+/* ---------- Les lignes de blocs ---------- */
+.g-ligne { display: grid; gap: 16px; align-items: start; }
+.g-ligne-2-1 { grid-template-columns: 2fr 1fr; }
+.g-ligne-3-2 { grid-template-columns: 3fr 2fr; }
+.g-ligne-2-3 { grid-template-columns: 2fr 3fr; }
+
+.g-bloc { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.g-bloc h2, .g-tableau h2 { margin: 0; font-size: 18px; font-weight: 600; color: #1F1416; }
+.g-bloc p { margin: 0; color: #4B3B3F; }
+.g-bloc-haut { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.g-vide { margin: 0; padding: 14px 16px; border: 1px dashed #E7DCD9; border-radius: 10px; color: #6B5F62; }
+.g-petit { display: block; font-size: 14px; font-weight: 400; color: #6B5F62; }
+.g-centre { text-align: center; }
+
+/* Une barre horizontale : le fond gris, et la partie colorée dedans */
+.g-barre { display: block; height: 8px; border-radius: 4px; background: #F0E7E4; overflow: hidden; }
+.g-barre span { display: block; height: 100%; border-radius: 4px; }
+
+.carre { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 6px 0 12px; }
+.g-legende { font-size: 14px; color: #4B3B3F; }
+
+/* ---------- L'entonnoir ---------- */
+.entonnoir { display: flex; align-items: flex-start; gap: 4px; }
+.entonnoir-colonne { flex: 1 1 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* Hauteur fixe : toutes les barres partent du même bas */
+.entonnoir-haut { height: 194px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.entonnoir-nombre { font-size: 30px; font-weight: 700; line-height: 1; }
+.entonnoir-barre { display: block; border-radius: 8px 8px 0 0; }
+.entonnoir-nom { font-weight: 600; }
+.entonnoir-note { font-size: 13px; color: #6B5F62; }
+.entonnoir-fleche {
+    flex: 0 0 44px; height: 194px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; color: #6B5F62; font-size: 18px;
+}
+.entonnoir-fleche span { font-size: 13px; font-weight: 700; color: #4B3B3F; }
+
+/* ---------- Taux de réussite ---------- */
+.taux-grand { font-size: 44px; font-weight: 700; line-height: 1; color: #047857 !important; }
+.taux-comparaison { padding-top: 12px; border-top: 1px solid #F0E7E4; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.taux-ligne { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+/* ---------- Les 4 chiffres ---------- */
+.g-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.g-chiffre { padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.g-chiffre-libelle { font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #6B5F62; }
+.g-chiffre-valeur { font-size: 32px; font-weight: 700; line-height: 1.1; }
+.g-chiffre-valeur span { margin-left: 8px; font-size: 14px; }
+.g-chiffre-note { font-size: 14px; color: #6B5F62; }
+.g-hausse { color: #047857; }
+.g-baisse { color: #B91C1C; }
+
+/* ---------- Graphique par mois ---------- */
+.mois { display: flex; align-items: flex-end; gap: 4px; height: 184px; }
+.mois-colonne { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mois-nombre { font-size: 13px; font-weight: 600; color: #4B3B3F; min-height: 18px; }
+/* La barre bordeaux ; la partie verte (acceptés) est posée en bas */
+.mois-barre {
+    position: relative; display: block; width: 70%; max-width: 28px;
+    border-radius: 4px 4px 0 0; background: var(--grenat); overflow: hidden;
+}
+.mois-barre span { position: absolute; left: 0; right: 0; bottom: 0; background: #059669; }
+.mois-vide { background: #E7DCD9; }
+.mois-nom { font-size: 12px; color: #6B5F62; }
+
+/* ---------- Causes d'échec ---------- */
+.causes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cause-ligne { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 15px; }
+.g-piste {
+    padding: 10px 12px; border-radius: 8px; background: #FFFBEB; border: 1px solid #FDE68A;
+    color: #92400E !important; font-size: 14px;
+}
+
+/* ---------- Tableaux (appels, chercheurs) ---------- */
+.g-tableau { overflow: hidden; }
+.g-tableau h2 { padding: 20px 20px 12px; }
+.g-tableau .g-vide { margin: 0 20px 20px; }
+.g-tableau table { width: 100%; border-collapse: collapse; text-align: left; }
+.g-tableau th, .g-tableau td { padding: 14px 12px; border-top: 1px solid #F0E7E4; }
+.g-tableau thead th {
+    background: #FAF7F6; border-top: 1px solid #E7DCD9; border-bottom: 1px solid #E7DCD9;
+    font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #6B5F62;
+}
+.g-tableau tbody th { font-weight: 600; }
+.g-tableau th:first-child, .g-tableau td:first-child { padding-left: 20px; }
+.g-tableau th:last-child, .g-tableau td:last-child { padding-right: 20px; }
+
+.g-jours {
+    margin-left: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: #F8F6F5; border: 1px solid #E7DCD9; color: #4B3B3F;
+}
+.g-urgent { background: #FEF3C7; border-color: #FCD9A8; color: #92400E; }
+
+.g-avancement { width: 42%; }
+.avancement { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: #F0E7E4; margin-bottom: 6px; }
+
+.g-personne { display: flex; align-items: center; gap: 12px; }
+.g-initiales {
+    display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+    border-radius: 50%; background: #F6E7E3; color: var(--grenat); font-size: 13px; font-weight: 700;
+}
+
+/* ---------- Échéances ---------- */
+.echeances { list-style: none; margin: 0; padding: 0; }
+.echeances li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #F0E7E4; }
+.echeance-date {
+    flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 52px; height: 52px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    background: #F6E7E3; color: var(--grenat);
+}
+.echeance-date strong { font-size: 20px; line-height: 1; }
+.echeance-resultats { background: #EDE4FF; color: #5B21B6; }
+.echeance-titre { display: block; font-weight: 600; }
+
+/* ---------- Écrans étroits ---------- */
+@media (max-width: 1000px) {
+    .g-ligne-2-1, .g-ligne-3-2, .g-ligne-2-3 { grid-template-columns: 100%; }
+    .g-chiffres { grid-template-columns: repeat(2, 1fr); }
+}

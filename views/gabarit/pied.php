@@ -1,3 +1,10 @@
+<?php if (isset($_SESSION['id_utilisateur']) && ($_SESSION['role'] === 'porteur' || $_SESSION['role'] === 'gestionnaire')): ?>
+
+        </div><!-- fin de .espace-contenu -->
+    </div><!-- fin de .espace -->
+
+<?php else: ?>
+
 <footer class="pied">
     <div class="conteneur">
         <div class="pied-colonnes">
@@ -28,6 +35,8 @@
         <p class="pied-bas">© <?= date('Y') ?> PNSPU. Tous droits réservés.</p>
     </div>
 </footer>
+
+<?php endif; ?>
 
 <?php foreach ($scripts ?? [] as $script): ?>
     <script src="<?= $script ?>"></script>

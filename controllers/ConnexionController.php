@@ -1,13 +1,11 @@
 <?php
+require_once 'config/Database.php';
 require_once 'models/UtilisateurModel.php';
 require_once 'views/ConnexionView.php';
-
-class ConnexionController
-{
-    public function connexion()
-    {
-        $erreur = '';
-
+class ConnexionController{
+    public function connexion(){
+        $cas='';
+        $login='';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $login = trim($_POST['login'] ?? '');
             $motDePasse = $_POST['mot_de_passe'] ?? '';
@@ -16,37 +14,43 @@ class ConnexionController
             $utilisateur = $modele->trouverParLogin($login);
 
             if (!$utilisateur || !password_verify($motDePasse, $utilisateur['mot_de_passe'])) {
-                $erreur = 'Identifiant ou mot de passe incorrect.';
+                $cas = 'incorrect';
             } elseif ($utilisateur['email_verifie'] == 0) {
-                $erreur = 'Confirmez d\'abord votre adresse e-mail.';
+                $cas = 'email';
             } elseif ($utilisateur['statut'] == 'en_attente') {
-                $erreur = 'Votre compte est en attente de validation.';
+                $cas = 'attente';
+            } elseif ($utilisateur['statut'] == 'refuse') {
+                $cas = 'refuse';
             } elseif ($utilisateur['statut'] != 'valide') {
-                $erreur = 'Ce compte n\'est plus actif.';
+                $cas = 'desactive';
             } else {
                 session_regenerate_id(true);
                 $_SESSION['id_utilisateur'] = $utilisateur['id_utilisateur'];
                 $_SESSION['nom'] = $utilisateur['prenom'] . ' ' . $utilisateur['nom'];
                 $_SESSION['role'] = $utilisateur['role'];
 
-                  if ( $utilisateur['role'] == 'super_admin') {
+                if ($utilisateur['role'] == 'super_admin' || $utilisateur['role'] == 'admin') {
                     header('Location: index.php?page=admin');
-                } else {
-                    header('Location: index.php');
-                }
-                exit;
+                } else if ($utilisateur['role'] == 'porteur') {
+    header('Location: index.php?page=tableau-de-bord');
+} else if ($utilisateur['role'] == 'gestionnaire') {
+    header('Location: index.php?page=gestion');
+} else {
+    header('Location: index.php');
+}
+exit;
                 exit;
             }
         }
-
-        $vue = new ConnexionView();
-        $vue->afficher($erreur);
+        $vue=new ConnexionView();
+        $vue->afficher($cas,$login);
     }
-
-    public function deconnexion()
-    {
+    public function deconnexion (){
+        // Ferme la connexion à la base
+        Database::deconnecter();
         session_destroy();
-        header('Location: index.php');
+        header('Location:index.php');
         exit;
     }
 }
+?>

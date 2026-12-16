@@ -1,8 +1,27 @@
 <?php
-class AccueilView {
-    public function afficher($appels, $projets, $topPays, $chiffres, $resultats) {
+class AccueilView
+{
+    public function afficher($appels, $projets, $topPays, $chiffres, $resultats)
+    {
         $titre = 'Plateforme nationale de suivi des projets universitaires';
         require 'views/gabarit/entete.php';
+
+        $this->afficherPresentation($chiffres);
+        $this->afficherOnglets();
+        $this->afficherAppels($appels);
+        $this->afficherParcours();
+        $this->afficherTypes();
+        $this->afficherProjets($projets, $resultats);
+        $this->afficherPartenaires($topPays);
+        $this->afficherQuestions();
+
+        $scripts = ['public/js/onglets.js'];
+        require 'views/gabarit/pied.php';
+    }
+
+    // En-tête de la page : grand titre et chiffres
+    public function afficherPresentation($chiffres)
+    {
 ?>
 
     <section class="conteneur presentation">
@@ -15,24 +34,51 @@ class AccueilView {
             </div>
         </div>
         <div class="chiffres">
-            <p class="chiffre"><strong><?= $chiffres['nb_projets'] ?></strong> projets acceptés</p>
-            <p class="chiffre"><strong><?= $chiffres['nb_etablissements'] ?></strong> établissements</p>
-            <p class="chiffre"><strong><?= $chiffres['nb_pays'] ?></strong> pays partenaires</p>
+            <?php $this->afficherChiffre($chiffres['nb_projets'], 'projets acceptés'); ?>
+            <?php $this->afficherChiffre($chiffres['nb_etablissements'], 'établissements'); ?>
+            <?php $this->afficherChiffre($chiffres['nb_pays'], 'pays partenaires'); ?>
         </div>
     </section>
+<?php
+    }
+
+    // Un chiffre clé (sert pour les trois chiffres)
+    public function afficherChiffre($nombre, $texte)
+    {
+?>
+            <p class="chiffre"><strong><?= $nombre ?></strong> <?= $texte ?></p>
+<?php
+    }
+
+    // La barre d'onglets qui mène aux sections
+    public function afficherOnglets()
+    {
+        // lien => [classe, texte]
+        $onglets = [
+            'appels' => ['onglet-appels actif', 'Appels ouverts'],
+            'parcours' => ['onglet-parcours', 'Comment soumettre'],
+            'types' => ['onglet-types', 'Types de projets'],
+            'projets' => ['onglet-projets', 'Projets acceptés'],
+            'carte' => ['onglet-carte', 'Partenaires'],
+            'faq' => ['onglet-faq', 'Questions fréquentes']
+        ];
+?>
 
     <nav class="onglets">
         <div class="conteneur">
-            <a href="#appels" class="onglet onglet-appels actif">Appels ouverts</a>
-            <a href="#parcours" class="onglet onglet-parcours">Comment soumettre</a>
-            <a href="#types" class="onglet onglet-types">Types de projets</a>
-            <a href="#projets" class="onglet onglet-projets">Projets acceptés</a>
-            <a href="#carte" class="onglet onglet-carte">Partenaires</a>
-            <a href="#faq" class="onglet onglet-faq">Questions fréquentes</a>
+            <?php foreach ($onglets as $lien => $onglet): ?>
+                <a href="#<?= $lien ?>" class="onglet <?= $onglet[0] ?>"><?= $onglet[1] ?></a>
+            <?php endforeach; ?>
         </div>
     </nav>
+<?php
+    }
 
-<!-- Dossier 1 : appels ouverts -->
+    // Dossier 1 : appels ouverts
+    public function afficherAppels($appels)
+    {
+?>
+
 <section id="appels" class="dossier dossier-appels">
     <div class="conteneur">
         <h2 class="sr-only">Appels ouverts</h2>
@@ -46,6 +92,19 @@ class AccueilView {
         <?php else : ?>
             <ul class="appels">
                 <?php foreach ($appels as $appel) : ?>
+                    <?php $this->afficherAppel($appel); ?>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </div>
+</section>
+<?php
+    }
+
+    // Un appel ouvert
+    public function afficherAppel($appel)
+    {
+?>
                     <li class="appel">
                         <div class="appel-haut">
                             <h3><?= htmlspecialchars($appel['nom']) ?> <?= $appel['annee'] ?></h3>
@@ -55,70 +114,75 @@ class AccueilView {
                         <p><?= htmlspecialchars($appel['description']) ?></p>
                         <a href="index.php?page=connexion" class="bouton bouton-peche">Préparer un projet</a>
                     </li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-    </div>
-</section>
+<?php
+    }
 
-<!-- Dossier 2 : comment soumettre -->
+    // Dossier 2 : comment soumettre
+    public function afficherParcours()
+    {
+        $etapes = [
+            ['Intention', 'Vous choisissez l\'appel et annoncez votre projet.'],
+            ['Brouillon', 'Budget, dates, partenaires et documents.'],
+            ['Préparation', 'Le dossier est finalisé avant le dépôt.'],
+            ['Soumission', 'Déposé sur le portail, il n\'est plus modifiable.'],
+            ['Décision', 'Accepté ou refusé, avec l\'avis des évaluateurs.']
+        ];
+?>
+
 <section id="parcours" class="dossier dossier-parcours">
     <div class="conteneur">
         <h2 class="sr-only">Comment soumettre</h2>
         <p class="dossier-intro">Un projet passe par cinq étapes, toujours dans cet ordre.</p>
         <ol class="etapes">
-            <li class="etape">
-                <span class="etape-numero">1</span>
-                <h3>Intention</h3>
-                <p>Vous choisissez l'appel et annoncez votre projet.</p>
-            </li>
-            <li class="etape">
-                <span class="etape-numero">2</span>
-                <h3>Brouillon</h3>
-                <p>Budget, dates, partenaires et documents.</p>
-            </li>
-            <li class="etape">
-                <span class="etape-numero">3</span>
-                <h3>Préparation</h3>
-                <p>Le dossier est finalisé avant le dépôt.</p>
-            </li>
-            <li class="etape">
-                <span class="etape-numero">4</span>
-                <h3>Soumission</h3>
-                <p>Déposé sur le portail, il n'est plus modifiable.</p>
-            </li>
-            <li class="etape">
-                <span class="etape-numero">5</span>
-                <h3>Décision</h3>
-                <p>Accepté ou refusé, avec l'avis des évaluateurs.</p>
-            </li>
+            <?php foreach ($etapes as $i => $etape): ?>
+                <li class="etape">
+                    <span class="etape-numero"><?= $i + 1 ?></span>
+                    <h3><?= $etape[0] ?></h3>
+                    <p><?= $etape[1] ?></p>
+                </li>
+            <?php endforeach; ?>
         </ol>
     </div>
 </section>
+<?php
+    }
 
-<!-- Dossier 3 : types de projets -->
+    // Dossier 3 : types de projets
+    public function afficherTypes()
+    {
+?>
+
 <section id="types" class="dossier dossier-types">
     <div class="conteneur">
         <h2 class="sr-only">Types de projets</h2>
         <p class="dossier-intro">Chaque projet a une portée et une nature.</p>
         <div class="types-listes">
-            <div class="types-ligne">
-                <strong>Portée</strong>
-                <a href="#projets" class="pastille">National</a>
-                <a href="#projets" class="pastille">International</a>
-            </div>
-            <div class="types-ligne">
-                <strong>Nature</strong>
-                <a href="#projets" class="pastille">Recherche</a>
-                <a href="#projets" class="pastille">Coopération</a>
-                <a href="#projets" class="pastille">Mobilité</a>
-                <a href="#projets" class="pastille">Formation</a>
-            </div>
+            <?php $this->afficherLigneType('Portée', ['National', 'International']); ?>
+            <?php $this->afficherLigneType('Nature', ['Recherche', 'Coopération', 'Mobilité', 'Formation']); ?>
         </div>
     </div>
 </section>
+<?php
+    }
 
-<!-- Dossier 4 : projets acceptés -->
+    // Une ligne de pastilles (sert pour la portée et la nature)
+    public function afficherLigneType($nom, $valeurs)
+    {
+?>
+            <div class="types-ligne">
+                <strong><?= $nom ?></strong>
+                <?php foreach ($valeurs as $valeur): ?>
+                    <a href="#projets" class="pastille"><?= $valeur ?></a>
+                <?php endforeach; ?>
+            </div>
+<?php
+    }
+
+    // Dossier 4 : projets acceptés et résultats publiés
+    public function afficherProjets($projets, $resultats)
+    {
+?>
+
 <section id="projets" class="dossier dossier-projets">
     <div class="conteneur">
         <h2 class="sr-only">Projets acceptés</h2>
@@ -155,8 +219,14 @@ class AccueilView {
         <?php endif; ?>
     </div>
 </section>
+<?php
+    }
 
-<!-- Dossier 5 : partenaires -->
+    // Dossier 5 : pays partenaires
+    public function afficherPartenaires($topPays)
+    {
+?>
+
 <section id="carte" class="dossier dossier-carte">
     <div class="conteneur">
         <h2 class="sr-only">Partenaires</h2>
@@ -176,43 +246,36 @@ class AccueilView {
         <?php endif; ?>
     </div>
 </section>
+<?php
+    }
 
-<!-- Dossier 6 : questions fréquentes -->
+    // Dossier 6 : questions fréquentes
+    public function afficherQuestions()
+    {
+        $questions = [
+            ['Qui peut déposer un projet ?', 'Les chercheurs rattachés à un établissement universitaire, une fois leur compte validé.'],
+            ['Comment créer un compte ?', 'Cliquez sur « Créer un compte », remplissez le formulaire, puis attendez la validation de votre compte.'],
+            ['Qui valide mon compte ?', 'Le chercheur est validé par le gestionnaire de son établissement. Le gestionnaire est validé par l\'administrateur du ministère.'],
+            ['Comment participer à un appel ouvert ?', 'Connectez-vous, choisissez un appel ouvert et suivez les étapes du parcours présenté plus haut.'],
+            ['Où voir les projets acceptés ?', 'Ils sont affichés publiquement dans la section « Projets acceptés » de cette page.']
+        ];
+?>
+
 <section id="faq" class="dossier dossier-faq">
     <div class="conteneur">
         <h2>Questions fréquentes</h2>
 
         <div class="faq">
-            <details class="question">
-                <summary>Qui peut déposer un projet ?</summary>
-                <p>Les chercheurs rattachés à un établissement universitaire, une fois leur compte validé.</p>
-            </details>
-
-            <details class="question">
-                <summary>Comment créer un compte ?</summary>
-                <p>Cliquez sur « Créer un compte », remplissez le formulaire, puis attendez la validation de votre compte.</p>
-            </details>
-
-            <details class="question">
-                <summary>Qui valide mon compte ?</summary>
-                <p>Le chercheur est validé par le gestionnaire de son établissement. Le gestionnaire est validé par l'administrateur du ministère.</p>
-            </details>
-
-            <details class="question">
-                <summary>Comment participer à un appel ouvert ?</summary>
-                <p>Connectez-vous, choisissez un appel ouvert et suivez les étapes du parcours présenté plus haut.</p>
-            </details>
-
-            <details class="question">
-                <summary>Où voir les projets acceptés ?</summary>
-                <p>Ils sont affichés publiquement dans la section « Projets acceptés » de cette page.</p>
-            </details>
+            <?php foreach ($questions as $question): ?>
+                <details class="question">
+                    <summary><?= $question[0] ?></summary>
+                    <p><?= $question[1] ?></p>
+                </details>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
 
 <?php
-        $scripts = ['public/js/onglets.js'];
-        require 'views/gabarit/pied.php';
     }
 }

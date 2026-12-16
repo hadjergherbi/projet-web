@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="utf-8">
-    <title><?= $titre ?> — PNSPU</title>
+    <title><?= htmlspecialchars($titre ?? 'Administration') ?> — PNSPU</title>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="public/css/style.css">
 </head>

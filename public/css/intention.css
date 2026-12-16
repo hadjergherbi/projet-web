@@ -1,0 +1,154 @@
+/* ===== Formulaire d'intention (comme la maquette) ===== */
+
+.intention {
+    box-sizing: border-box;
+    max-width: 980px;
+    padding: 32px 40px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* En-tête : titre + état */
+.intention-haut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.intention h1 { margin: 0 0 4px; font-size: 28px; color: var(--grenat); }
+.intention-intro { margin: 0; color: #6B5F62; }
+.intention-etat {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px;
+    border-radius: 999px; background: #FFFFFF; border: 1px solid #E7DCD9;
+    color: #4B3B3F; font-size: 14px;
+}
+
+/* Barre de progression cliquable */
+.ass-etapes { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ass-etapes li { flex: 1 1 150px; min-width: 0; }
+.ass-etape {
+    width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
+    min-height: 60px; padding: 8px 14px; cursor: pointer; font: inherit; text-align: left;
+    background: #FFFFFF; color: #4B3B3F; border: 1px solid #E7DCD9; border-radius: 10px;
+}
+.ass-etape:hover { background: #F3ECEA; }
+.ass-rond {
+    flex: 0 0 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; background: #E7DCD9; color: #4B3B3F;
+}
+.ass-texte { display: flex; flex-direction: column; line-height: 1.3; }
+.ass-num { font-size: 12px; color: #6B5F62; }
+.ass-nom { font-weight: 600; }
+.ass-etape.courante { border: 2px solid var(--grenat); padding: 7px 13px; background: var(--pale); color: var(--grenat); }
+.ass-etape.courante .ass-rond { background: var(--grenat); color: #FFFFFF; }
+.ass-etape.faite .ass-rond { background: #059669; color: #FFFFFF; }
+.ass-etape:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+
+/* La carte blanche */
+.carte {
+    background: #FFFFFF; border: 1px solid #E7DCD9; border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(31, 20, 22, 0.05); padding: 24px;
+}
+.panneau h2 { margin: 0; font-size: 18px; font-weight: 600; color: #1F1416; }
+.aide { margin: 4px 0 20px; color: #6B5F62; }
+.champ-label { display: block; margin: 16px 0 8px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: #6B5F62; }
+
+/* Étape 1 : les programmes */
+.programmes { display: flex; flex-direction: column; gap: 12px; }
+.programme {
+    display: flex; gap: 14px; align-items: flex-start; padding: 16px; cursor: pointer;
+    border: 1px solid #CFC2BF; border-radius: 10px; background: #FFFFFF;
+}
+.programme:hover { background: #FAF5F3; }
+.programme:has(input:checked) { border: 2px solid var(--grenat); padding: 15px; background: var(--pale); }
+.programme input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--grenat); flex: 0 0 auto; }
+.programme-dates { display: block; margin-top: 4px; font-size: 15px; color: #6B5F62; }
+
+/* Étape 2 : le titre */
+.intention input[type="text"] {
+    width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px;
+    border: 1px solid #CFC2BF; border-radius: 8px; font: inherit; background: #FFFFFF;
+}
+.intention input[type="text"]:focus { outline: 3px solid var(--rose); border-color: var(--bordeaux); }
+.compteur { margin: 6px 0 0; font-size: 13px; color: #6B5F62; }
+
+/* Étape 3 : la liste déroulante des pays */
+.liste-pays {
+    width: 100%; max-width: 420px; min-height: 44px; box-sizing: border-box; padding: 0 12px;
+    border: 1px solid #CFC2BF; border-radius: 8px; font: inherit; background: #FFFFFF; color: #1F1416; cursor: pointer;
+}
+.liste-pays:focus { outline: 3px solid var(--rose); border-color: var(--bordeaux); }
+
+/* Les partenaires du pays choisi */
+.partenaires-pays { margin-top: 8px; }
+.partenaire {
+    display: flex; gap: 14px; align-items: center; min-height: 48px; box-sizing: border-box;
+    padding: 8px 16px; margin-bottom: 8px; cursor: pointer;
+    border: 1px solid #E7DCD9; border-radius: 10px; background: #FFFFFF;
+}
+.partenaire:hover { background: #FAF5F3; }
+.partenaire:has(input:checked) { background: var(--pale); border-color: var(--grenat); color: var(--grenat); font-weight: 500; }
+.partenaire input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--grenat); flex: 0 0 auto; }
+.partenaire-nom { flex: 1 1 auto; }
+.partenaire-ville { font-size: 14px; font-weight: 400; color: #6B5F62; }
+.partenaire-badge {
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: #FEF3C7; color: #92400E; border: 1px solid #FCD9A8;
+}
+.pays-vide { margin: 0 0 8px; padding: 14px 16px; border: 1px dashed #E7DCD9; border-radius: 10px; color: #6B5F62; }
+.partenaires-total { margin: 12px 0 20px; color: #6B5F62; }
+
+/* « Ajouter un partenaire » */
+.ajout-question { margin: 4px 0 0; color: #4B3B3F; }
+.bouton-lien {
+    padding: 0; border: 0; background: none; cursor: pointer;
+    font: inherit; font-weight: 600; color: var(--grenat); text-decoration: underline;
+}
+.bouton-lien:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+.ajout-formulaire {
+    margin-top: 12px; padding: 16px; border: 1px solid #E7DCD9; border-radius: 12px; background: #FAF7F6;
+}
+.ajout-titre { margin: 0; font-weight: 600; }
+.ajout-champs { display: grid; grid-template-columns: 2fr 1fr; gap: 0 16px; }
+.ajout-erreur { margin: 12px 0 0; color: #B91C1C; font-size: 15px; }
+.ajout-boutons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+
+/* Récapitulatif */
+.recap { padding: 16px; background: #FAF7F6; border: 1px solid #E7DCD9; border-radius: 12px; }
+.recap-titre { margin: 0 0 8px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: #6B5F62; }
+.recap dl { margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; }
+.recap dt { color: #6B5F62; }
+.recap dd { margin: 0; font-weight: 600; }
+
+.vide { padding: 24px; border: 1px dashed #F2D3CB; border-radius: 10px; color: #6B5F62; }
+
+/* Message d'erreur */
+.intention .erreur {
+    margin: 20px 0 0; padding: 10px 12px; border-radius: 8px;
+    background: #FEF2F2; border: 1px solid #FECACA; border-left: 1px solid #FECACA; color: #B91C1C;
+}
+
+/* Barre du bas collée en bas de l'écran */
+.barre-bas {
+    position: sticky; bottom: 0; z-index: 4; margin-top: 24px; margin-bottom: 24px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 20px; background: #FFFFFF; border: 1px solid #E7DCD9; border-radius: 12px;
+    box-shadow: 0 -4px 16px rgba(31, 20, 22, 0.08);
+}
+.barre-droite { display: flex; flex-wrap: wrap; gap: 8px; }
+.bouton-clair, .bouton-vert {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+    box-sizing: border-box; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.bouton-clair { background: #FFFFFF; color: var(--grenat); border: 1px solid #CFC2BF; }
+.bouton-clair:hover { background: var(--pale); }
+.bouton-clair[disabled] { opacity: 0.45; cursor: default; }
+.bouton-vert { background: #059669; color: #FFFFFF; border: 1px solid #059669; }
+.bouton-vert:hover { background: #047857; }
+.bouton-clair:focus-visible, .bouton-vert:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+
+@media (max-width: 900px) {
+    .intention { padding: 24px 16px 0; }
+}

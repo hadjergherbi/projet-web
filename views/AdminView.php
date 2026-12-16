@@ -5,6 +5,14 @@ class AdminView
     {
         $titre = 'Espace administration';
         require 'views/gabarit/entete_admin.php';
+
+        $this->afficherBienvenue();
+
+        require 'views/gabarit/pied_admin.php';
+    }
+
+    public function afficherBienvenue()
+    {
 ?>
 
 <main class="conteneur admin-page">
@@ -13,6 +21,5 @@ class AdminView
 </main>
 
 <?php
-        require 'views/gabarit/pied_admin.php';
     }
 }

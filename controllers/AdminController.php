@@ -7,7 +7,8 @@ class AdminController
     {
         $role = $_SESSION['role'] ?? '';
 
-        if ( $role != 'super_admin') {
+        // AdminController.php
+if ($role != 'admin' && $role != 'super_admin') {
             header('Location: index.php?page=connexion');
             exit;
         }

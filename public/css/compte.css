@@ -1,0 +1,244 @@
+/* ===== Page « Mon compte » ===== */
+
+/* Message de réussite après un enregistrement */
+.compte-ok {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #047857;
+    font-weight: 600;
+}
+
+/* ----- La carte du haut ----- */
+.bandeau {
+    overflow: hidden;
+}
+
+.bandeau-couleur {
+    height: 80px;
+    background: linear-gradient(90deg, #4A121F, #8A2C33);
+}
+
+.bandeau-contenu {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    padding: 0 24px 24px;
+    margin-top: -36px;
+}
+
+.bandeau-avatar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 4px solid #FFFFFF;
+    background: #4A121F;
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* Le texte commence sous la bande de couleur */
+.bandeau-texte {
+    padding-top: 44px;
+}
+
+.bandeau h1 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.2;
+    color: #1F1416;
+}
+
+.bandeau-etablissement {
+    margin: 2px 0 0;
+    color: #6B5F62;
+}
+
+/* ----- Les quatre chiffres ----- */
+.compte-chiffres {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.compte-chiffre {
+    padding: 16px;
+}
+
+.compte-chiffre-libelle {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #6B5F62;
+}
+
+.compte-chiffre-nombre {
+    display: block;
+    margin-top: 4px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* ----- Les deux formulaires côte à côte ----- */
+.compte-colonnes {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.compte-bloc {
+    padding: 24px;
+}
+
+.compte-bloc h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.compte-aide {
+    margin: 4px 0 20px;
+    color: #6B5F62;
+}
+
+.compte-grille {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+}
+
+.compte-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.compte-champ label,
+.compte-etiquette {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #6B5F62;
+}
+
+.compte-champ input {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #CFC2BF;
+    border-radius: 8px;
+    background: #FFFFFF;
+    font: inherit;
+}
+
+.compte-champ input:focus {
+    outline: 3px solid #FDB1AA;
+    border-color: #8A2C33;
+}
+
+.compte-champ input[aria-invalid="true"] {
+    border-color: #DC2626;
+}
+
+/* Une valeur qu'on ne peut pas modifier */
+.compte-lecture {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #E7DCD9;
+    border-radius: 8px;
+    background: #F8F6F5;
+    color: #4B3B3F;
+    overflow-wrap: anywhere;
+}
+
+.compte-note {
+    font-size: 13px;
+    color: #6B5F62;
+}
+
+.compte-erreur {
+    margin: 0;
+    font-size: 14px;
+    color: #B91C1C;
+}
+
+/* Champ mot de passe + bouton « Afficher » posé à droite */
+.compte-mdp {
+    position: relative;
+    display: block;
+}
+
+.compte-mdp input {
+    padding-right: 96px;
+}
+
+.bouton-voir {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: #F3ECEA;
+    color: #4A121F;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bouton-voir:focus-visible {
+    outline: 3px solid #FDB1AA;
+}
+
+/* La jauge de force */
+.force {
+    margin: -8px 0 16px;
+}
+
+.force-barres {
+    display: flex;
+    gap: 6px;
+}
+
+.force-barres span {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: #E7DCD9;
+}
+
+.force-texte {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #4B3B3F;
+}
+
+/* ----- Écrans étroits ----- */
+@media (max-width: 900px) {
+    .compte-colonnes,
+    .compte-grille {
+        grid-template-columns: 100%;
+    }
+
+    .compte-chiffres {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

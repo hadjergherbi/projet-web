@@ -3,7 +3,7 @@ require_once 'config/Database.php';
 
 class ProgrammeModel {
     public function getAppelsEnCours() {
-        $sql = "SELECT id_programme, nom,annee, description, date_ouverture, date_cloture
+        $sql = "SELECT id_programme, nom, organisme, annee, description, date_ouverture, date_cloture
                 FROM programme
                 -- supprime =1 pour les programmes supprimés logiquement 
                 WHERE supprime = 0
