@@ -71,6 +71,11 @@ switch ($page) {
         $controller = new GestionController();
         $controller->tableau();
         break;
+            case 'gestion-comptes':
+        require_once 'controllers/GestionController.php';
+        $controller = new GestionController();
+        $controller->comptes();
+        break;
         //dans le cas ou on a aucune page on affiche la page introuvable
     default:
         ?><h1>Page introuvable</h1><?php

@@ -11,7 +11,8 @@ class GestionModel
     {
         $pdo = Database::getConnexion();
 
-        $sql = "SELECT etablissement.id_etablissement, etablissement.nom, etablissement.ville
+        $sql = "SELECT etablissement.id_etablissement, etablissement.nom, etablissement.ville,
+                       etablissement.domaine_email
                 FROM utilisateur
                 JOIN etablissement ON utilisateur.id_etablissement = etablissement.id_etablissement
                 WHERE utilisateur.id_utilisateur = ?";
@@ -236,5 +237,110 @@ class GestionModel
         $requete = $pdo->prepare($sql);
         $requete->execute([$idEtablissement]);
         return $requete->fetchAll();
+    }
+
+    //  Les comptes des chercheurs 
+
+    // Combien de comptes dans chaque état : ['en_attente' => 3, 'valide' => 24, 'refuse' => 2]
+    public function compterComptes($idEtablissement)
+    {
+        $pdo = Database::getConnexion();
+
+        $sql = "SELECT statut, COUNT(*) AS nombre
+                FROM utilisateur
+                WHERE id_etablissement = ? AND role = 'porteur'
+                GROUP BY statut";
+
+        $requete = $pdo->prepare($sql);
+        $requete->execute([$idEtablissement]);
+
+        // On part de 0 pour chaque état, puis on remplit avec les résultats
+        $compte = ['en_attente' => 0, 'valide' => 0, 'refuse' => 0];
+        foreach ($requete->fetchAll() as $ligne) {
+            $compte[$ligne['statut']] = (int) $ligne['nombre'];
+        }
+        return $compte;
+    }
+
+    // Les comptes de chercheurs d'un état donné ('en_attente', 'valide' ou 'refuse')
+    public function getComptes($idEtablissement, $statut)
+    {
+        $pdo = Database::getConnexion();
+
+        // Les deux sous-requêtes vont chercher dans le journal le dernier refus de ce compte
+        $sql = "SELECT utilisateur.id_utilisateur, utilisateur.nom, utilisateur.prenom,
+                       utilisateur.email, utilisateur.login, utilisateur.email_verifie,
+                       utilisateur.date_validation,
+                       (SELECT COUNT(*) FROM projet
+                        WHERE projet.id_porteur = utilisateur.id_utilisateur AND projet.supprime = 0) AS nb_projets,
+                       (SELECT journal.details FROM journal
+                        WHERE journal.action = 'refus_compte' AND journal.id_ligne = utilisateur.id_utilisateur
+                        ORDER BY journal.date_action DESC LIMIT 1) AS motif_refus,
+                       (SELECT journal.date_action FROM journal
+                        WHERE journal.action = 'refus_compte' AND journal.id_ligne = utilisateur.id_utilisateur
+                        ORDER BY journal.date_action DESC LIMIT 1) AS date_refus
+                FROM utilisateur
+                WHERE utilisateur.id_etablissement = ? AND utilisateur.role = 'porteur'
+                  AND utilisateur.statut = ?
+                ORDER BY utilisateur.nom, utilisateur.prenom";
+
+        $requete = $pdo->prepare($sql);
+        $requete->execute([$idEtablissement, $statut]);
+        return $requete->fetchAll();
+    }
+
+    // Valide un compte. Les conditions du WHERE sont des sécurités :
+    // le compte doit être un chercheur de CET établissement, en attente, avec un e-mail confirmé.
+    // Renvoie true si un compte a vraiment été validé.
+    public function validerCompte($idCompte, $idEtablissement, $idGestionnaire)
+    {
+        $pdo = Database::getConnexion();
+
+        $sql = "UPDATE utilisateur
+                SET statut = 'valide', date_validation = NOW(), id_valide_par = ?
+                WHERE id_utilisateur = ? AND id_etablissement = ? AND role = 'porteur'
+                  AND statut = 'en_attente' AND email_verifie = 1";
+
+        $requete = $pdo->prepare($sql);
+        $requete->execute([$idGestionnaire, $idCompte, $idEtablissement]);
+
+        // rowCount() = nombre de lignes modifiées (0 si une condition n'était pas remplie)
+        if ($requete->rowCount() == 1) {
+            $this->ajouterJournal('validation_compte', $idCompte, 'Compte validé', $idGestionnaire);
+            return true;
+        }
+        return false;
+    }
+
+    // Refuse un compte en attente, et garde le motif dans le journal
+    public function refuserCompte($idCompte, $idEtablissement, $idGestionnaire, $details)
+    {
+        $pdo = Database::getConnexion();
+
+        $sql = "UPDATE utilisateur
+                SET statut = 'refuse'
+                WHERE id_utilisateur = ? AND id_etablissement = ? AND role = 'porteur'
+                  AND statut = 'en_attente'";
+
+        $requete = $pdo->prepare($sql);
+        $requete->execute([$idCompte, $idEtablissement]);
+
+        if ($requete->rowCount() == 1) {
+            $this->ajouterJournal('refus_compte', $idCompte, $details, $idGestionnaire);
+            return true;
+        }
+        return false;
+    }
+
+    // Ajoute une ligne dans le journal (qui a fait quoi, sur quel compte, et quand)
+    public function ajouterJournal($action, $idLigne, $details, $idUtilisateur)
+    {
+        $pdo = Database::getConnexion();
+
+        $sql = "INSERT INTO journal (action, table_concernee, id_ligne, details, adresse_ip, id_utilisateur)
+                VALUES (?, 'utilisateur', ?, ?, ?, ?)";
+
+        $requete = $pdo->prepare($sql);
+        $requete->execute([$action, $idLigne, $details, $_SERVER['REMOTE_ADDR'] ?? null, $idUtilisateur]);
     }
 }

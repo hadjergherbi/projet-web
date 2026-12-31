@@ -144,3 +144,89 @@
     .g-ligne-2-1, .g-ligne-3-2, .g-ligne-2-3 { grid-template-columns: 100%; }
     .g-chiffres { grid-template-columns: repeat(2, 1fr); }
 }
+/* ===================================================== */
+/* ===== Page « Comptes à valider » ===== */
+
+.g-message {
+    margin: 0; padding: 10px 14px; border-radius: 8px;
+    background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 600;
+}
+.g-aide { margin: 0; font-size: 14px; color: #6B5F62; }
+
+/* Les onglets (ce sont des liens) */
+.g-onglets { display: flex; gap: 4px; border-bottom: 1px solid #E7DCD9; }
+.g-onglets a {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px;
+    margin-bottom: -1px; border-bottom: 3px solid transparent;
+    color: #4B3B3F; font-weight: 500; text-decoration: none;
+}
+.g-onglets a:hover { color: var(--grenat); }
+.g-onglets a[aria-current="page"] { border-bottom-color: var(--grenat); color: var(--grenat); font-weight: 700; }
+.g-onglet-nombre {
+    min-width: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px;
+    background: #F3ECEA; color: #6B5F62; font-size: 12px; font-weight: 700; text-align: center;
+}
+.g-onglets a[aria-current="page"] .g-onglet-nombre { background: var(--grenat); color: #FFFFFF; }
+
+/* La barre de validation groupée */
+.g-groupe {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px 16px; background: #FAF7F6;
+}
+.g-tout { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.g-groupe-droite { display: flex; align-items: center; gap: 12px; color: #6B5F62; }
+
+/* Les cases à cocher */
+.g-tout input, .g-case input { width: 18px; height: 18px; margin: 0; accent-color: var(--grenat); cursor: pointer; }
+.g-case { flex: 0 0 18px; }
+
+/* Une demande d'inscription */
+.g-demandes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.g-demande { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.g-demande-haut { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.g-demande-nom { flex: 1 1 260px; min-width: 0; }
+.g-demande-nom strong { display: block; font-size: 17px; }
+.g-initiales-grand { width: 44px; height: 44px; font-size: 15px; }
+
+.g-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-badge {
+    display: inline-flex; align-items: center; white-space: nowrap; padding: 2px 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; background: #F8F6F5; color: #4B3B3F; border: 1px solid #E7DCD9;
+}
+.g-badge-ok { background: #D1FAE5; color: #047857; border-color: #A7F3D0; }
+.g-badge-attention { background: #FEF3C7; color: #92400E; border-color: #FCD9A8; }
+.g-badge-erreur { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+
+.g-alerte {
+    margin: 0; padding: 10px 12px; border-radius: 8px;
+    background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 15px;
+}
+
+/* Les boutons sous la demande (décalés pour s'aligner sous le nom) */
+.g-demande-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; padding-left: 34px; }
+.g-demande-actions form { margin: 0; }
+.g-demande-actions .bouton-vert[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* « Refuser » avec <details> : on cache le petit triangle */
+.g-refus summary { list-style: none; cursor: pointer; }
+.g-refus summary::-webkit-details-marker { display: none; }
+.g-refus[open] { flex: 1 1 100%; }
+.g-refus-form {
+    margin-top: 12px; padding: 16px; border-radius: 10px; background: #FAF7F6;
+    display: flex; flex-direction: column; max-width: 460px;
+}
+.g-refus-form label {
+    display: block; margin: 0 0 6px; font-size: 12px; font-weight: 500;
+    letter-spacing: 1px; text-transform: uppercase; color: #6B5F62;
+}
+.g-refus-form select, .g-refus-form textarea {
+    width: 100%; min-height: 44px; box-sizing: border-box; margin-bottom: 14px; padding: 0 12px;
+    border: 1px solid #CFC2BF; border-radius: 8px; background: #FFFFFF; font: inherit;
+}
+.g-refus-form textarea { padding: 10px 12px; resize: vertical; }
+.g-refus-form .bouton-fonce { align-self: flex-start; }
+
+/* Liste vide */
+.g-liste-vide { padding: 32px; text-align: center; color: #6B5F62; }
+.g-liste-vide p { margin: 0; }
+.g-liste-vide strong { color: #1F1416; }
