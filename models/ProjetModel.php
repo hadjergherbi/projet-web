@@ -105,9 +105,20 @@ class ProjetModel extends Modele
         return $this->lireTout($sql, [$idPorteur]);
     }
 
-    // Un projet, seulement s'il appartient bien à ce chercheur
-    public function getUnDuPorteur($idProjet, $idPorteur)
+    // Un projet, seulement si cette personne a le droit de le remplir :
+    //  - le chercheur : ses projets ;
+    //  - le gestionnaire : les projets de son établissement qu'il a ajoutés lui-même
+    //    (il est l'auteur de la première ligne de l'historique)
+    public function getAccessible($idProjet, $idUtilisateur, $role)
     {
+        $acces = "projet.id_porteur = :moi";
+        if ($role == 'gestionnaire') {
+            $acces = "projet.id_etablissement = (SELECT id_etablissement FROM utilisateur WHERE id_utilisateur = :moi)
+                  AND :moi = (SELECT id_auteur FROM historique_etape
+                              WHERE historique_etape.id_projet = projet.id_projet
+                              ORDER BY id_historique LIMIT 1)";
+        }
+
         $sql = "SELECT projet.id_projet, projet.titre, projet.etape_actuelle, projet.archive,
                        projet.date_soumission, projet.portee, projet.type, projet.budget,
                        projet.date_debut, projet.date_fin,
@@ -120,11 +131,11 @@ class ProjetModel extends Modele
                 JOIN wilaya ON etablissement.id_wilaya = wilaya.id_wilaya
                 JOIN region ON wilaya.id_region = region.id_region
                 JOIN utilisateur ON projet.id_porteur = utilisateur.id_utilisateur
-                WHERE projet.id_projet = ?
-                  AND projet.id_porteur = ?
+                WHERE projet.id_projet = :projet
+                  AND $acces
                   AND projet.supprime = 0";
 
-        return $this->lireUn($sql, [$idProjet, $idPorteur]);
+        return $this->lireUn($sql, ['projet' => $idProjet, 'moi' => $idUtilisateur]);
     }
 
     // La liste des changements d'étape, du plus récent au plus ancien.
@@ -277,7 +288,36 @@ class ProjetModel extends Modele
         $this->terminer();
     }
 
-    // La dernière cause saisie pour un projet (refus ou non-soumission)
+    // ---------- Revenir en arrière ----------
+
+    // La cause ne compte plus dans les statistiques du ministère
+    public function effacerCause($idProjet, $nature)
+    {
+        $this->executer("DELETE FROM cause_echec WHERE id_projet = ? AND nature = ?", [$idProjet, $nature]);
+    }
+
+    // Décision saisie par erreur : le projet retourne en évaluation.
+    // L'ancienne décision reste dans l'historique.
+    public function corrigerDecision($idProjet, $idAuteur)
+    {
+        $this->commencer();
+        $this->effacerCause($idProjet, 'refus');
+        $this->executer("UPDATE projet SET etape_actuelle = 'evaluation' WHERE id_projet = ?", [$idProjet]);
+        $this->ajouterHistorique('evaluation', $idProjet, $idAuteur);
+        $this->terminer();
+    }
+
+    // Projet abandonné : il redevient modifiable, à l'étape où il était
+    public function reprendre($idProjet, $etape, $idAuteur)
+    {
+        $this->commencer();
+        $this->effacerCause($idProjet, 'abandon');
+        $this->executer("UPDATE projet SET archive = 0 WHERE id_projet = ?", [$idProjet]);
+        $this->ajouterHistorique($etape, $idProjet, $idAuteur);
+        $this->terminer();
+    }
+
+    // La dernière cause saisie pour un projet (refus, non-soumission ou abandon)
     public function getCause($idProjet)
     {
         $sql = "SELECT nature, type_cause, commentaire

@@ -26,6 +26,11 @@ class NationalController extends FicheController
         $filtres = $this->lireFiltres();
         $resume = $modele->getResume($filtres);
 
+        // L'export contient tous les projets trouvés, pas seulement la page affichée
+        if (isset($_GET['export'])) {
+            $this->exporter($modele->getProjets($filtres, 1, max(1, $resume['total'])));
+        }
+
         // Combien de pages ? ceil arrondit vers le haut : 23 projets = 3 pages
         $nbPages = max(1, (int) ceil($resume['total'] / $this->parPage));
         // La page demandée doit être entre 1 et la dernière
@@ -69,6 +74,23 @@ class NationalController extends FicheController
             'resultat' => $this->resultats
         ];
         $vue->afficher($donnees);
+    }
+
+    public function exporter($projets)
+    {
+        $lignes = [];
+        foreach ($projets as $p) {
+            $lignes[] = [
+                $p['titre'], $p['prenom'] . ' ' . $p['nom'], $p['etablissement'], $p['region'],
+                $p['programme'], $p['annee'],
+                Listes::PORTEES[$p['portee']] ?? '', Listes::TYPES[$p['type']] ?? '', $p['budget'] === null ? '' : (int) $p['budget'],
+                Composants::statutProjet($p)[0],
+                $p['date_soumission'] ? Composants::date($p['date_soumission']) : ''
+            ];
+        }
+        $this->exporterCsv('projets-nationaux',
+            ['Titre', 'Porteur', 'Établissement', 'Région', 'Programme', 'Année', 'National ou international',
+             'Type', 'Budget (DA)', 'Statut', 'Soumis le'], $lignes);
     }
 
     // Lit les filtres dans l'adresse. Un filtre absent vaut '' (= pas de filtre).

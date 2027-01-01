@@ -99,6 +99,7 @@ class NationalView
         if (count($donnees['projets']) == 0) {
             $this->afficherVide();
         } else {
+            $this->afficherExport($donnees['filtres']);
             $this->afficherTableau($donnees['projets']);
             $this->afficherPagination($donnees['filtres'], $donnees['page'], $donnees['nbPages']);
         }
@@ -119,6 +120,15 @@ class NationalView
     <div><dt>Refusés</dt><dd><?= $resume['refuses'] ?></dd></div>
     <div><dt>Taux d'acceptation</dt><dd><?= $taux ?></dd></div>
 </dl>
+<?php
+    }
+
+    // Le lien contient les filtres : il est dans la zone rechargée, donc toujours à jour
+    public function afficherExport($filtres)
+    {
+        $lienExport = 'index.php?' . http_build_query(['page' => 'national', 'export' => 1] + $filtres);
+?>
+<p class="n-export"><a href="<?= htmlspecialchars($lienExport) ?>" class="bouton-clair">Exporter pour Excel</a></p>
 <?php
     }
 
@@ -194,26 +204,19 @@ class NationalView
         return 'Pas encore ouvert';
     }
 
-    // Un projet jamais soumis alors que l'appel est clos est « non concrétisé »
+    // Sert aussi dans les autres vues qui montrent un projet
     public function afficherStatut($projet)
     {
-        $nonSoumis = in_array($projet['etape_actuelle'], ['intention', 'draft', 'preparation']);
-        $clos = $projet['date_cloture'] < date('Y-m-d');
-
-        if ($nonSoumis && ($projet['archive'] == 1 || $clos)) {
-            Composants::pastilleEtat('Non concrétisé', '#B45309');
-        } else {
-            Composants::pastilleEtat(Composants::nomEtape($projet['etape_actuelle']), Composants::couleurEtape($projet['etape_actuelle']));
-        }
+        Composants::pastilleEtat(...Composants::statutProjet($projet));
     }
 
-    public function afficherPagination($filtres, $page, $nbPages)
+    public function afficherPagination($filtres, $page, $nbPages, $nomPage = 'national')
     {
         if ($nbPages == 1) {
             return;
         }
         // http_build_query écrit les filtres dans l'adresse : ils restent quand on change de page
-        $lien = 'index.php?' . http_build_query(['page' => 'national'] + $filtres) . '&p=';
+        $lien = 'index.php?' . http_build_query(['page' => $nomPage] + $filtres) . '&p=';
 ?>
 <nav class="n-pages" aria-label="Pages du tableau">
     <?php if ($page > 1): ?>

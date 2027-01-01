@@ -73,6 +73,17 @@ class UtilisateurModel extends Modele
         return $this->executer($sql, [$token, $email])->rowCount() == 1;
     }
 
+    // Les inscriptions en attente dans l'établissement de ce gestionnaire.
+    // La table est reliée à elle-même : le gestionnaire d'un côté, ses chercheurs de l'autre
+    public function compterAValider($idGestionnaire)
+    {
+        $sql = "SELECT COUNT(*)
+                FROM utilisateur AS gestionnaire
+                JOIN utilisateur AS chercheur ON chercheur.id_etablissement = gestionnaire.id_etablissement
+                WHERE gestionnaire.id_utilisateur = ? AND chercheur.role = 'porteur' AND chercheur.statut = 'en_attente'";
+        return $this->lireValeur($sql, [$idGestionnaire]);
+    }
+
     // ---------- L'accès ----------
 
     // Le statut actuel : si le compte vient d'être désactivé, la personne perd son accès tout de suite

@@ -28,9 +28,18 @@ class ProjetView
 
 <main class="page-chercheur fiche">
 
-    <a href="index.php?page=mes-projets" class="retour">← Mes projets et intentions</a>
+    <?php if ($etat['gestionnaire']): ?>
+        <a href="index.php?page=gestion-projets" class="retour">← Projets de l'établissement</a>
+    <?php else: ?>
+        <a href="index.php?page=mes-projets" class="retour">← Mes projets et intentions</a>
+    <?php endif; ?>
 
     <?php $this->afficherEntete($projet); ?>
+
+    <?php if ($etat['gestionnaire']): ?>
+        <p class="encadre"><strong>Vous avez ajouté ce projet pour <?= htmlspecialchars($projet['prenom'] . ' ' . $projet['nom']) ?>.</strong>
+            Vous pouvez le compléter à sa place. Cette personne peut aussi le continuer depuis son espace.</p>
+    <?php endif; ?>
 
     <?php Composants::reussite($message); ?>
 
@@ -43,18 +52,26 @@ class ProjetView
             } elseif ($projet['archive'] == 1) {
                 $this->afficherCarteFin(($details['cause']['nature'] ?? '') == 'abandon' ? 'Projet abandonné' : 'Projet archivé : non concrétisé',
                     $this->texteCause('Raison', $details['cause']), false);
+                if ($etat['reprenable']) {
+                    $this->afficherRetour($projet, 'reprendre', 'L\'appel est ouvert jusqu\'au ' . Composants::date($projet['date_cloture']) . '.', 'Reprendre le projet');
+                }
             } else {
                 $this->afficherProgression($actuelle);
                 $this->afficherGuide($projet, $details, $dossier, $etat, $erreurs, $actuelle);
                 if ($etat['modifiable']) {
                     $this->afficherAbandon($projet, $erreurs['abandon'] ?? '');
                 }
+                if ($etat['decide']) {
+                    $this->afficherRetour($projet, 'corriger', 'La décision enregistrée est fausse ?', 'Corriger la décision');
+                }
             }
             ?>
         </div>
 
         <aside class="fiche-cote">
-            <?php $this->afficherAide($projet, $details['demandes'], $erreurs['besoin'] ?? ''); ?>
+            <?php if (!$etat['gestionnaire']): ?>
+                <?php $this->afficherAide($projet, $details['demandes'], $erreurs['besoin'] ?? ''); ?>
+            <?php endif; ?>
             <?php $this->afficherAvis($projet, $details['avis'], $details['saisieAvis']); ?>
             <?php $this->afficherHistorique($details['historique']); ?>
         </aside>
@@ -580,7 +597,20 @@ class ProjetView
 <?php
     }
 
-    // ==================== Abandonner ====================
+    // ==================== Revenir en arrière, ou abandonner ====================
+
+    // Une phrase et un bouton : corriger la décision, ou reprendre un projet abandonné
+    public function afficherRetour($projet, $action, $texte, $bouton)
+    {
+?>
+        <form method="post" action="index.php?page=projet&id=<?= $projet['id_projet'] ?>" class="ligne-choix">
+            <input type="hidden" name="action" value="<?= $action ?>">
+            <span><?= $texte ?></span>
+            <button type="submit" class="bouton-clair"><?= $bouton ?></button>
+        </form>
+<?php
+    }
+
 
     // <details> : le bouton ouvre le formulaire, sans JavaScript
     public function afficherAbandon($projet, $erreur)

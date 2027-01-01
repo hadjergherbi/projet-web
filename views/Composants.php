@@ -100,6 +100,17 @@ class Composants
 <?php
     }
 
+    // Le texte et la couleur du statut d'un projet.
+    // Un projet jamais soumis alors que l'appel est clos (ou archivé) est « non concrétisé »
+    public static function statutProjet($projet)
+    {
+        $clos = $projet['date_cloture'] < date('Y-m-d');
+        if (in_array($projet['etape_actuelle'], Listes::AVANT_SOUMISSION) && ($projet['archive'] == 1 || $clos)) {
+            return ['Non concrétisé', '#B45309'];
+        }
+        return [self::nomEtape($projet['etape_actuelle']), self::couleurEtape($projet['etape_actuelle'])];
+    }
+
     // Titre de la page + sous-titre, avec un bouton vert facultatif à droite
     public static function enTetePage($titre, $sousTitre, $libelleBouton = '', $lienBouton = '')
     {

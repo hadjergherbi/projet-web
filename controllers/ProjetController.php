@@ -4,7 +4,8 @@ require_once 'controllers/AvisController.php';
 require_once 'models/PartenaireModel.php';
 require_once 'views/ProjetView.php';
 
-// La fiche d'un projet, côté chercheur.
+// La fiche où l'on remplit un projet : le chercheur pour ses projets,
+// le gestionnaire pour les projets qu'il a ajoutés.
 // Chaque formulaire de la page envoie une « action » : elle a sa propre méthode plus bas.
 // Une méthode redirige si tout va bien ; sinon elle range l'erreur dans $this->erreurs.
 class ProjetController extends FicheController
@@ -22,14 +23,15 @@ class ProjetController extends FicheController
 
     public function index()
     {
-        $this->exigerRole(['porteur']);
+        $this->exigerRole(['porteur', 'gestionnaire']);
+        $gestionnaire = ($_SESSION['role'] == 'gestionnaire');
         $this->modele = new ProjetModel();
-        $this->modele->mettreAJourEvaluations($_SESSION['id_utilisateur']);
+        $this->modele->mettreAJourEvaluations();
 
-        // Le projet doit exister ET appartenir à ce chercheur
-        $this->projet = $this->modele->getUnDuPorteur($_GET['id'] ?? 0, $_SESSION['id_utilisateur']);
+        // Le projet doit exister ET cette personne doit avoir le droit de le remplir
+        $this->projet = $this->modele->getAccessible($_GET['id'] ?? 0, $_SESSION['id_utilisateur'], $_SESSION['role']);
         if (!$this->projet) {
-            $this->aller('mes-projets');
+            $this->aller($gestionnaire ? 'gestion-projets' : 'mes-projets');
         }
         $this->idProjet = $this->projet['id_projet'];
         $this->retour = 'projet&id=' . $this->idProjet;
@@ -38,10 +40,15 @@ class ProjetController extends FicheController
         // Dans quelle situation est le projet ?
         $cloture = $this->projet['date_cloture'] < date('Y-m-d');
         $avantSoumission = in_array($this->projet['etape_actuelle'], Listes::AVANT_SOUMISSION) && $this->projet['archive'] == 0;
+        $cause = $this->modele->getCause($this->idProjet);
         $etat = [
+            'gestionnaire' => $gestionnaire,
             'modifiable' => $avantSoumission && !$cloture,
             'nonConcretise' => $avantSoumission && $cloture,
-            'enEvaluation' => $this->projet['etape_actuelle'] == 'evaluation'
+            'enEvaluation' => $this->projet['etape_actuelle'] == 'evaluation',
+            'decide' => in_array($this->projet['etape_actuelle'], ['accepte', 'refuse']),
+            // Un projet abandonné peut être repris tant que l'appel est ouvert
+            'reprenable' => $this->projet['archive'] == 1 && $cause && $cause['nature'] == 'abandon' && !$cloture
         ];
 
         $this->dossier = $this->lireDossier();
@@ -85,7 +92,9 @@ class ProjetController extends FicheController
             'abandonner' => $etat['modifiable'],
             'decider' => $etat['enEvaluation'],
             'justifier' => $etat['nonConcretise'],
-            'besoin' => $this->projet['archive'] == 0
+            'corriger' => $etat['decide'],
+            'reprendre' => $etat['reprenable'],
+            'besoin' => $this->projet['archive'] == 0 && !$etat['gestionnaire']
         ];
         if (empty($permises[$action])) {
             return;
@@ -102,6 +111,8 @@ class ProjetController extends FicheController
             case 'decider': $this->decider(); break;
             case 'abandonner': $this->archiver('abandon', 'abandon', 'Le projet est abandonné et archivé.'); break;
             case 'justifier': $this->archiver('non_soumission', 'etape', 'Justification enregistrée. Le projet est archivé.'); break;
+            case 'corriger': $this->corriger(); break;
+            case 'reprendre': $this->reprendre(); break;
             case 'besoin': $this->demanderAide(); break;
         }
     }
@@ -144,6 +155,22 @@ class ProjetController extends FicheController
             $this->modele->decider($this->idProjet, $c['decision'], $_SESSION['id_utilisateur'], $c['type_cause'], $c['commentaire']);
             $this->reussite('Décision enregistrée.', $this->retour);
         }
+    }
+
+    // La décision enregistrée était fausse : on pourra en choisir une autre
+    public function corriger()
+    {
+        $avant = Listes::ETAPES[$this->projet['etape_actuelle']];
+        $this->modele->corrigerDecision($this->idProjet, $_SESSION['id_utilisateur']);
+        $this->noter('correction_decision', $this->idProjet, 'projet', 'Avant : ' . $avant);
+        $this->reussite('Choisissez la bonne décision. L\'ancienne reste dans l\'historique.', $this->retour);
+    }
+
+    public function reprendre()
+    {
+        $this->modele->reprendre($this->idProjet, $this->projet['etape_actuelle'], $_SESSION['id_utilisateur']);
+        $this->noter('reprise', $this->idProjet, 'projet');
+        $this->reussite('Le projet est repris à l\'étape où il était.', $this->retour);
     }
 
     // Abandon (avant la clôture) ou non-soumission (après) : une raison, puis le projet est archivé.

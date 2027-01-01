@@ -159,8 +159,16 @@ class GestionProjetsView extends NationalView
     // Une seule action par ligne, selon la situation du projet
     public function afficherActions($projet)
     {
+        // Un projet qu'il a ajouté lui-même : il peut le compléter jusqu'à la soumission
+        $saisi = $projet['id_createur'] == $_SESSION['id_utilisateur'];
+        $avant = in_array($projet['etape_actuelle'], Listes::AVANT_SOUMISSION) && $projet['archive'] == 0;
+
         if ($projet['etape_actuelle'] == 'evaluation') {
             $this->afficherResultat($projet['id_projet']);
+        } elseif ($saisi && $avant) {
+?>
+        <a href="index.php?page=projet&id=<?= $projet['id_projet'] ?>" class="bouton-vert gp-bouton">Continuer</a>
+<?php
         } elseif ($projet['a_surveiller']) {
 ?>
         <a href="<?= htmlspecialchars($this->lienRelance($projet)) ?>" class="bouton-clair gp-bouton">Relancer par e-mail</a>

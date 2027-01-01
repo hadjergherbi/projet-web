@@ -35,6 +35,20 @@ class Listes
         'administratif' => 'Démarche administrative', 'autre' => 'Autre besoin'
     ];
 
+    // Les actions du journal, et le texte affiché
+    const ACTIONS = [
+        'validation_compte' => 'Compte validé', 'refus_compte' => 'Inscription refusée',
+        'creation_compte' => 'Compte créé', 'lien_mot_de_passe' => 'Lien de mot de passe créé',
+        'desactivation' => 'Compte désactivé', 'reactivation' => 'Compte réactivé',
+        'saisie_resultat' => 'Résultat saisi',
+        'correction_decision' => 'Décision à corriger', 'reprise' => 'Projet abandonné repris', 'ajout_avis' => 'Avis d\'évaluateur ajouté',
+        'retrait_avis' => 'Avis d\'évaluateur retiré', 'aide_en_cours' => 'Demande d\'aide prise en charge',
+        'reponse_aide' => 'Réponse à une demande d\'aide', 'partenaire_verifie' => 'Partenaire vérifié',
+        'partenaire_remplace' => 'Partenaire remplacé', 'ajout' => 'Ajout', 'modification' => 'Modification',
+        'suppression' => 'Suppression', 'restauration' => 'Restauration',
+        'suppression_definitive' => 'Suppression définitive'
+    ];
+
     // La base écrit les continents sans accent
     const CONTINENTS = [
         'Afrique' => 'Afrique', 'Amerique' => 'Amérique', 'Asie' => 'Asie',

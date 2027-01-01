@@ -36,6 +36,7 @@ $routes = [
     'programmes' => ['ProgrammesController', 'index'],
     'etablissements' => ['EtablissementsController', 'index'],
     'gestionnaires' => ['ComptesController', 'gestionnaires'],
+    'journal' => ['JournalController', 'index'],
 
     // Seulement le super administrateur
     'administrateurs' => ['ComptesController', 'administrateurs'],

@@ -115,17 +115,9 @@ class GestionProjetsController extends GestionController
 
     public function exporter($projets)
     {
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="projets-etablissement-' . date('Y-m-d') . '.csv"');
-
-        // php://output : on écrit dans la réponse au lieu d'un vrai fichier
-        $fichier = fopen('php://output', 'w');
-        // Ces 3 octets (BOM) disent à Excel que le fichier est en UTF-8 : les accents s'affichent bien
-        fwrite($fichier, "\xEF\xBB\xBF");
-
-        fputcsv($fichier, ['Titre', 'Porteur', 'E-mail', 'Programme', 'Année', 'Clôture', 'Étape', 'Soumis le', 'Cause'], ';', '"', '');
+        $lignes = [];
         foreach ($projets as $projet) {
-            $ligne = [
+            $lignes[] = [
                 $projet['titre'],
                 $projet['prenom'] . ' ' . $projet['nom'],
                 $projet['email'],
@@ -136,19 +128,9 @@ class GestionProjetsController extends GestionController
                 $projet['date_soumission'] ? Composants::date($projet['date_soumission']) : '',
                 $projet['type_cause'] ? Listes::CAUSES[$projet['type_cause']] : ''
             ];
-            fputcsv($fichier, array_map([$this, 'protegerCellule'], $ligne), ';', '"', '');
         }
-        fclose($fichier);
-        exit;
-    }
-
-    // Excel exécute une cellule qui commence par = + - ou @ : une apostrophe devant l'en empêche
-    public function protegerCellule($texte)
-    {
-        if ($texte != '' && in_array(((string) $texte)[0], ['=', '+', '-', '@'])) {
-            return "'" . $texte;
-        }
-        return $texte;
+        $this->exporterCsv('projets-etablissement',
+            ['Titre', 'Porteur', 'E-mail', 'Programme', 'Année', 'Clôture', 'Étape', 'Soumis le', 'Cause'], $lignes);
     }
 
     // ==================== La fiche (lecture seule) ====================

@@ -37,18 +37,22 @@
         'bouclier' => '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
         'corbeille' => '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/>',
         'reglages' => '<path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h10"/><path d="M18 18h2"/><circle cx="16" cy="18" r="2"/>',
+        'horloge' => '<path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/>',
         'plus' => '<path d="M5 12h14"/><path d="M12 5v14"/>'
     ];
 
-    // Les liens de chaque espace : [page, texte, icône, autres pages qui allument ce lien]
+    // Le nombre rouge du menu (comptes à valider, ou demandes d'aide)
+    $nombre = $_SESSION['nb_a_traiter'] ?? 0;
+
+    // Les liens de chaque espace : [page, texte, icône, autres pages qui allument ce lien, nombre facultatif]
     if ($role === 'gestionnaire') {
         $nomEspace = 'Espace établissement';
         $nomRole = 'Gestionnaire';
         $accueil = 'gestion';
         $liens = [
             ['gestion', 'Tableau de bord', 'tableau', []],
-            ['gestion-comptes', 'Comptes', 'valider', []],
-            ['gestion-projets', 'Projets de l\'établissement', 'dossier', ['gestion-projet']],
+            ['gestion-comptes', 'Comptes', 'valider', [], $nombre],
+            ['gestion-projets', 'Projets de l\'établissement', 'dossier', ['gestion-projet', 'projet']],
             ['gestion-ajout', 'Ajouter un projet', 'plus', []],
             ['partenaires', 'Partenaires', 'globe', ['partenaire']],
             ['compte', 'Mon compte', 'personne', []]
@@ -62,13 +66,14 @@
             ['national', 'Projets nationaux', 'liste', ['national-projet']],
             ['partenaires', 'Partenaires', 'globe', ['partenaire']],
             ['causes', 'Causes d\'échec', 'alerte', []],
-            ['aide', 'Demandes d\'aide', 'bulle', []]
+            ['aide', 'Demandes d\'aide', 'bulle', [], $nombre]
         ];
         // Ces pages sont rangées dans « Gestion », qui s'ouvre quand on clique dessus
         $gestion = [
             ['programmes', 'Programmes et appels', 'agenda', []],
             ['etablissements', 'Établissements', 'batiment', []],
-            ['gestionnaires', 'Gestionnaires', 'groupe', []]
+            ['gestionnaires', 'Gestionnaires', 'groupe', []],
+            ['journal', 'Journal', 'horloge', []]
         ];
         // Deux pages en plus pour le super administrateur
         if ($role === 'super_admin') {

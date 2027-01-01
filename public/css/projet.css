@@ -157,6 +157,9 @@
 .ajout-document label { cursor: pointer; font-size: 16px; }
 .ajout-document input:focus-visible + label { outline: 3px solid var(--rose); }
 
+/* Une phrase à gauche, un bouton à droite */
+.ligne-choix { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0; color: #6B5F62; }
+
 /* ---------- Abandonner le projet ---------- */
 .abandon summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: #6B5F62; cursor: pointer; }
 .abandon summary::-webkit-details-marker { display: none; }
@@ -176,6 +179,7 @@
 
 /* ---------- Cartes de fin et de justification ---------- */
 .carte-fin { padding: 20px 24px; border-left: 4px solid #DC2626; }
+.guide + .carte-fin { margin-top: 12px; }
 .carte-fin-ok { border-left-color: #059669; }
 .carte-fin p { margin: 4px 0 0; color: #6B5F62; }
 .carte-fin .carte-fin-titre { margin: 0; font-size: 18px; font-weight: 700; color: #1F1416; }
@@ -222,5 +226,7 @@
 }
 @media (max-width: 700px) {
     .dossier-grille { grid-template-columns: 100%; }
+    .etape-contenu .bouton-vert { max-width: 100%; height: auto; white-space: normal; }
+    .progression-nombre { white-space: nowrap; }
     .etape-contenu { padding-left: 20px; }
 }

@@ -3,6 +3,7 @@ require_once 'config/Listes.php';
 require_once 'models/GestionModel.php';
 require_once 'models/NotificationModel.php';
 require_once 'models/UtilisateurModel.php';
+require_once 'models/AccompagnementModel.php';
 
 // La classe mère de tous les contrôleurs : ce qu'ils ont en commun.
 class Controleur
@@ -21,10 +22,21 @@ class Controleur
             session_unset();
             $this->aller('connexion');
         }
-        // Le nombre affiché dans le menu du chercheur, recalculé à chaque page
+        $this->compterMenu($utilisateurs);
+    }
+
+    // Le nombre rouge du menu, recalculé à chaque page :
+    // notifications (chercheur), comptes à valider (gestionnaire) ou demandes d'aide (ministère)
+    public function compterMenu($utilisateurs)
+    {
         if ($_SESSION['role'] == 'porteur') {
             $modele = new NotificationModel();
             $_SESSION['nb_notifications'] = $modele->compterNouvelles($_SESSION['id_utilisateur']);
+        } elseif ($_SESSION['role'] == 'gestionnaire') {
+            $_SESSION['nb_a_traiter'] = $utilisateurs->compterAValider($_SESSION['id_utilisateur']);
+        } else {
+            $modele = new AccompagnementModel();
+            $_SESSION['nb_a_traiter'] = $modele->compterEnAttente();
         }
     }
 
@@ -127,6 +139,35 @@ class Controleur
     {
         $annees = range((int) date('Y'), date('Y') - 4);
         return array_combine($annees, $annees);
+    }
+
+    // ---------- L'export pour Excel ----------
+
+    // Envoie un fichier CSV : Excel l'ouvre comme un tableau
+    public function exporterCsv($nom, $colonnes, $lignes)
+    {
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $nom . '-' . date('Y-m-d') . '.csv"');
+
+        // php://output : on écrit dans la réponse au lieu d'un vrai fichier
+        $fichier = fopen('php://output', 'w');
+        // Ces 3 octets (BOM) disent à Excel que le fichier est en UTF-8 : les accents s'affichent bien
+        fwrite($fichier, "\xEF\xBB\xBF");
+        fputcsv($fichier, $colonnes, ';', '"', '');
+        foreach ($lignes as $ligne) {
+            fputcsv($fichier, array_map([$this, 'protegerCellule'], $ligne), ';', '"', '');
+        }
+        fclose($fichier);
+        exit;
+    }
+
+    // Excel exécute une cellule qui commence par = + - ou @ : une apostrophe devant l'en empêche
+    public function protegerCellule($texte)
+    {
+        if ($texte != '' && in_array(((string) $texte)[0], ['=', '+', '-', '@'])) {
+            return "'" . $texte;
+        }
+        return $texte;
     }
 
     // ---------- Le journal ----------

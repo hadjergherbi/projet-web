@@ -95,7 +95,7 @@ class NationalModel extends Modele
         $debut = (int) (($page - 1) * $parPage);
         $parPage = (int) $parPage;
 
-        $sql = "SELECT projet.id_projet, projet.titre, projet.type, projet.portee,
+        $sql = "SELECT projet.id_projet, projet.titre, projet.type, projet.portee, projet.budget, projet.date_soumission,
                        projet.etape_actuelle, projet.archive, projet.date_creation,
                        programme.nom AS programme, programme.annee, programme.date_cloture,
                        etablissement.nom AS etablissement, region.nom AS region,
