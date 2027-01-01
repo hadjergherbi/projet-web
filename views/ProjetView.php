@@ -1,27 +1,27 @@
 <?php
 require_once 'views/Composants.php';
+require_once 'views/AvisView.php';
 
 class ProjetView
 {
-    // Les 7 étapes du parcours guidé : titre et petite explication
+    // Les 6 étapes du parcours guidé : titre et petite explication
     public $etapes = [
         ['Commencer la rédaction', 'Passer le projet en Draft'],
-        ['Compléter le dossier', 'Portée, type, budget et dates'],
-        ['Ajouter les documents', 'Budget, CV, lettres des partenaires'],
-        ['Vérifier les partenaires', 'Puis passer en Préparation'],
+        ['Compléter le dossier', 'Titre, type, budget et dates'],
+        ['Ajouter les partenaires et les documents', 'Ceux qui sont associés au projet'],
         ['Déposer et déclarer la soumission', 'Sur le portail du programme'],
         ['Attendre l\'évaluation', 'Automatique après la clôture'],
         ['Enregistrer la décision', 'Accepté ou refusé']
     ];
 
-    public function afficher($projet, $details, $dossier, $etat, $listes, $erreur, $erreurs, $message)
+    public function afficher($projet, $details, $dossier, $etat, $erreurs, $message)
     {
         $titre = $projet['titre'];
-        $styles = ['public/css/projet.css'];
+        $styles = ['public/css/projet.css', 'public/css/avis.css'];
         $scripts = ['public/js/projet.js'];
 
-        // L'étape du guide où se trouve le chercheur (de 0 à 7 ; 7 = tout est fini)
-        $actuelle = $this->etapeActuelle($projet, $details);
+        // L'étape du guide où se trouve le chercheur (de 0 à 6 ; 6 = tout est fini)
+        $actuelle = $this->etapeActuelle($projet);
 
         require 'views/gabarit/entete.php';
 ?>
@@ -32,29 +32,30 @@ class ProjetView
 
     <?php $this->afficherEntete($projet); ?>
 
-    <?php if ($message != ''): ?>
-        <p class="message-ok" role="status"><?= htmlspecialchars($message) ?></p>
-    <?php endif; ?>
+    <?php Composants::reussite($message); ?>
 
     <div class="fiche-colonnes">
         <div class="fiche-principale">
             <?php
             if ($etat['nonConcretise']) {
                 // Appel clôturé sans soumission : une seule chose à faire
-                $this->afficherJustification($projet, $listes['causes'], $erreur);
+                $this->afficherJustification($projet, $erreurs['etape'] ?? '');
             } elseif ($projet['archive'] == 1) {
-                $this->afficherCarteFin('Projet archivé : non concrétisé',
-                    $this->texteCause('Raison', $details['cause'], $listes['causes']), false);
+                $this->afficherCarteFin(($details['cause']['nature'] ?? '') == 'abandon' ? 'Projet abandonné' : 'Projet archivé : non concrétisé',
+                    $this->texteCause('Raison', $details['cause']), false);
             } else {
                 $this->afficherProgression($actuelle);
-                $this->afficherGuide($projet, $details, $dossier, $listes, $etat, $erreur, $erreurs, $actuelle);
+                $this->afficherGuide($projet, $details, $dossier, $etat, $erreurs, $actuelle);
+                if ($etat['modifiable']) {
+                    $this->afficherAbandon($projet, $erreurs['abandon'] ?? '');
+                }
             }
             ?>
         </div>
 
         <aside class="fiche-cote">
-            <?php $this->afficherAide($projet, $details['demandes'], $listes['besoins'], $erreurs['besoin'] ?? ''); ?>
-            <?php $this->afficherAvis($details['avis']); ?>
+            <?php $this->afficherAide($projet, $details['demandes'], $erreurs['besoin'] ?? ''); ?>
+            <?php $this->afficherAvis($projet, $details['avis'], $details['saisieAvis']); ?>
             <?php $this->afficherHistorique($details['historique']); ?>
         </aside>
     </div>
@@ -68,45 +69,24 @@ class ProjetView
     // ==================== Où en est le chercheur ? ====================
 
     // Renvoie le numéro de l'étape du guide à faire maintenant
-    public function etapeActuelle($projet, $details)
+    public function etapeActuelle($projet)
     {
         $etape = $projet['etape_actuelle'];
 
-        if ($etape == 'intention') {
-            return 0;
-        }
+        // En Draft, on regarde ce qui est déjà rempli
         if ($etape == 'draft') {
-            // En Draft, on regarde ce qui est déjà rempli
-            if ($this->champsRemplis($projet) < 5) {
-                return 1;
-            }
-            if (count($details['documents']) == 0) {
-                return 2;
-            }
-            return 3;
+            return ($this->champsRemplis($projet) < 5) ? 1 : 2;
         }
-        if ($etape == 'preparation') {
-            return 4;
-        }
-        if ($etape == 'soumission') {
-            return 5;
-        }
-        if ($etape == 'evaluation') {
-            return 6;
-        }
-        return 7; // accepté ou refusé
+        $numeros = ['intention' => 0, 'preparation' => 3, 'soumission' => 4, 'evaluation' => 5, 'accepte' => 6, 'refuse' => 6];
+        return $numeros[$etape];
     }
 
     // Combien des 5 champs du dossier sont remplis
     public function champsRemplis($projet)
     {
-        $rempli = 0;
-        foreach (['portee', 'type', 'budget', 'date_debut', 'date_fin'] as $champ) {
-            if ($projet[$champ] !== null && $projet[$champ] !== '') {
-                $rempli++;
-            }
-        }
-        return $rempli;
+        $champs = [$projet['portee'], $projet['type'], $projet['budget'], $projet['date_debut'], $projet['date_fin']];
+        // array_filter garde seulement les valeurs qui passent le test
+        return count(array_filter($champs, fn($champ) => $champ !== null && $champ !== ''));
     }
 
     // ==================== Haut de page ====================
@@ -123,14 +103,14 @@ class ProjetView
         }
 
         // Nombre de jours avant la clôture de l'appel
-        $jours = (int) round((strtotime($projet['date_cloture']) - strtotime(date('Y-m-d'))) / 86400);
+        $jours = Composants::joursRestants($projet['date_cloture']);
 ?>
     <div class="page-haut">
         <div>
             <h1><?= htmlspecialchars($projet['titre']) ?></h1>
             <p class="page-sous-titre">
                 <?= htmlspecialchars($projet['programme']) ?> <?= $projet['annee'] ?>
-                · Clôture de l'appel le <?= date('d/m/Y', strtotime($projet['date_cloture'])) ?>
+                · Clôture de l'appel le <?= Composants::date($projet['date_cloture']) ?>
                 <?php if ($jours >= 0): ?>
                     · <strong class="compte-rebours">J-<?= $jours ?></strong>
                 <?php else: ?>
@@ -143,15 +123,15 @@ class ProjetView
 <?php
     }
 
-    // La barre « Étape 3 sur 7 : … » avec le pourcentage
+    // La barre « Étape 3 sur 6 : … » avec le pourcentage
     public function afficherProgression($actuelle)
     {
-        $pourcentage = round($actuelle * 100 / 7);
+        $pourcentage = round($actuelle * 100 / 6);
 
-        if ($actuelle >= 7) {
+        if ($actuelle >= 6) {
             $texte = 'Parcours terminé';
         } else {
-            $texte = 'Étape ' . ($actuelle + 1) . ' sur 7 : ' . $this->etapes[$actuelle][0];
+            $texte = 'Étape ' . ($actuelle + 1) . ' sur 6 : ' . $this->etapes[$actuelle][0];
         }
 ?>
     <div class="carte progression">
@@ -168,83 +148,34 @@ class ProjetView
 
     // ==================== Le parcours guidé ====================
 
-    public function afficherGuide($projet, $details, $dossier, $listes, $etat, $erreur, $erreurs, $actuelle)
+    public function afficherGuide($projet, $details, $dossier, $etat, $erreurs, $actuelle)
     {
 ?>
     <section aria-labelledby="titre-guide">
         <h2 id="titre-guide" class="guide-titre">Votre parcours, étape par étape</h2>
         <ol class="guide">
-            <?php
-            // Étape 1 : passer en Draft
-            $this->afficherDebutEtape(0, $actuelle, $etat);
-            if ($this->contenuVisible(0, $actuelle, $etat)) {
-                $this->contenuRedaction($projet);
-            }
-            $this->afficherFinEtape(0, $actuelle, $etat);
-
-            // Étape 2 : le dossier
-            $this->afficherDebutEtape(1, $actuelle, $etat);
-            if ($this->contenuVisible(1, $actuelle, $etat)) {
-                $this->contenuDossier($projet, $dossier, $listes, $erreurs['dossier'] ?? '');
-            }
-            $this->afficherFinEtape(1, $actuelle, $etat);
-
-            // Étape 3 : les documents
-            $this->afficherDebutEtape(2, $actuelle, $etat);
-            if ($this->contenuVisible(2, $actuelle, $etat)) {
-                $this->contenuDocuments($projet, $details['documents'], $etat['modifiable'], $erreurs['document'] ?? '');
-            }
-            $this->afficherFinEtape(2, $actuelle, $etat);
-
-            // Étape 4 : les partenaires, puis passer en Préparation
-            $this->afficherDebutEtape(3, $actuelle, $etat);
-            if ($this->contenuVisible(3, $actuelle, $etat)) {
-                $this->contenuPartenaires($projet, $details['partenaires']);
-            }
-            $this->afficherFinEtape(3, $actuelle, $etat);
-
-            // Étape 5 : déclarer la soumission
-            $this->afficherDebutEtape(4, $actuelle, $etat);
-            if ($this->contenuVisible(4, $actuelle, $etat)) {
-                $this->contenuSoumission($projet, $erreur);
-            }
-            $this->afficherFinEtape(4, $actuelle, $etat);
-
-            // Étape 6 : attendre
-            $this->afficherDebutEtape(5, $actuelle, $etat);
-            if ($this->contenuVisible(5, $actuelle, $etat)) {
-                $this->contenuAttente($projet);
-            }
-            $this->afficherFinEtape(5, $actuelle, $etat);
-
-            // Étape 7 : la décision
-            $this->afficherDebutEtape(6, $actuelle, $etat);
-            if ($this->contenuVisible(6, $actuelle, $etat)) {
-                $this->contenuDecision($projet, $listes['causes'], $erreur);
-            }
-            $this->afficherFinEtape(6, $actuelle, $etat);
-            ?>
+            <?php foreach ($this->etapes as $numero => $textes): ?>
+                <?php $this->afficherEtape($numero, $projet, $details, $dossier, $etat, $erreurs, $actuelle); ?>
+            <?php endforeach; ?>
         </ol>
 
         <?php if ($projet['etape_actuelle'] == 'accepte'): ?>
             <?php $this->afficherCarteFin('Projet accepté', 'Félicitations, la décision du programme est enregistrée.', true); ?>
         <?php elseif ($projet['etape_actuelle'] == 'refuse'): ?>
-            <?php $this->afficherCarteFin('Projet refusé',
-                $this->texteCause('Cause', $details['cause'], $listes['causes'])
+            <?php $this->afficherCarteFin('Projet refusé', $this->texteCause('Cause', $details['cause'])
                 . ' Les avis des évaluateurs peuvent vous aider pour un prochain appel.', false); ?>
         <?php endif; ?>
     </section>
 <?php
     }
 
-    // Le haut d'une étape : numéro (ou ✓), titre, explication et état.
-    // Le contenu de l'étape est affiché juste après, puis afficherFinEtape() ferme le tout.
-    public function afficherDebutEtape($numero, $actuelle, $etat)
+    // Une étape du guide : numéro (ou ✓), titre, explication, état, et son contenu si elle est ouverte
+    public function afficherEtape($numero, $projet, $details, $dossier, $etat, $erreurs, $actuelle)
     {
         $fait = $numero < $actuelle;
         $ici = $numero == $actuelle;
-
-        $modifiable = $this->etapeModifiable($numero, $actuelle, $etat);
+        // Les étapes 2 et 3 (dossier, partenaires et documents) restent modifiables jusqu'à la soumission
+        $modifiable = $fait && $etat['modifiable'] && ($numero == 1 || $numero == 2);
         $ouvert = $ici || ($modifiable && $etat['ouvrir'] == $numero);
 
         if ($ici) {
@@ -257,58 +188,50 @@ class ProjetView
             $classe = 'etape-avenir';
             $mention = 'À venir';
         }
-
 ?>
             <li class="guide-etape <?= $classe ?>">
                 <?php if ($modifiable): ?>
                     <button type="button" class="etape-haut etape-bouton" data-etape="<?= $numero ?>"
                             aria-expanded="<?= $ouvert ? 'true' : 'false' ?>" aria-controls="contenu-<?= $numero ?>">
+                        <?php $this->afficherTitreEtape($numero, $fait, $mention); ?>
+                    </button>
                 <?php else: ?>
-                    <div class="etape-haut">
+                    <div class="etape-haut"><?php $this->afficherTitreEtape($numero, $fait, $mention); ?></div>
                 <?php endif; ?>
+
+                <!-- Une étape faite mais modifiable a son contenu caché : « Modifier » l'ouvre -->
+                <?php if ($ici || $modifiable): ?>
+                    <div class="etape-contenu" id="contenu-<?= $numero ?>" <?php if (!$ouvert): ?>hidden<?php endif; ?>>
+                        <?php $this->afficherContenu($numero, $projet, $details, $dossier, $etat, $erreurs); ?>
+                    </div>
+                <?php endif; ?>
+            </li>
+<?php
+    }
+
+    public function afficherTitreEtape($numero, $fait, $mention)
+    {
+?>
                         <span class="etape-rond" aria-hidden="true"><?= $fait ? '✓' : $numero + 1 ?></span>
                         <span class="etape-textes">
                             <span class="etape-nom"><?= $this->etapes[$numero][0] ?></span>
                             <span class="etape-resume"><?= $this->etapes[$numero][1] ?></span>
                         </span>
                         <span class="etape-mention"><?= $mention ?></span>
-                <?php if ($modifiable): ?>
-                    </button>
-                <?php else: ?>
-                    </div>
-                <?php endif; ?>
-
-                <?php if ($this->contenuVisible($numero, $actuelle, $etat)): ?>
-                    <div class="etape-contenu" id="contenu-<?= $numero ?>" <?php if (!$ouvert): ?>hidden<?php endif; ?>>
-                <?php endif; ?>
 <?php
     }
 
-    // Ferme une étape ouverte par afficherDebutEtape()
-    public function afficherFinEtape($numero, $actuelle, $etat)
+    // Chaque numéro d'étape a sa méthode
+    public function afficherContenu($numero, $projet, $details, $dossier, $etat, $erreurs)
     {
-        if ($this->contenuVisible($numero, $actuelle, $etat)) {
-?>
-                    </div>
-<?php
+        switch ($numero) {
+            case 0: $this->contenuRedaction($projet); break;
+            case 1: $this->contenuDossier($projet, $dossier, $erreurs['dossier'] ?? ''); break;
+            case 2: $this->contenuAssocies($projet, $details, $erreurs); break;
+            case 3: $this->contenuSoumission($projet, $erreurs['etape'] ?? ''); break;
+            case 4: $this->contenuAttente($projet); break;
+            case 5: $this->contenuDecision($projet, $erreurs['etape'] ?? ''); break;
         }
-?>
-            </li>
-<?php
-    }
-
-    // Les étapes 2 et 3 (dossier, documents) restent modifiables jusqu'à la soumission
-    public function etapeModifiable($numero, $actuelle, $etat)
-    {
-        $fait = $numero < $actuelle;
-        return $fait && $etat['modifiable'] && ($numero == 1 || $numero == 2);
-    }
-
-    // Le contenu d'une étape existe dans la page si c'est l'étape en cours,
-    // ou si c'est une étape faite qu'on peut encore modifier (il est alors caché, et « Modifier » l'ouvre)
-    public function contenuVisible($numero, $actuelle, $etat)
-    {
-        return $numero == $actuelle || $this->etapeModifiable($numero, $actuelle, $etat);
     }
 
     // ---------- Contenu des étapes ----------
@@ -335,82 +258,61 @@ class ProjetView
     }
 
     // Étape 2
-    public function contenuDossier($projet, $dossier, $listes, $erreur)
+    public function contenuDossier($projet, $dossier, $erreur)
     {
 ?>
-                        <p>Ces informations décrivent votre projet. Vous pourrez les modifier jusqu'à la soumission.
-                           Remplissez les 5 champs pour passer à la suite.</p>
+                        <p>Vous pourrez modifier ces informations jusqu'à la soumission.
+                           Remplissez tous les champs pour passer à la suite.</p>
                         <form method="post" action="index.php?page=projet&id=<?= $projet['id_projet'] ?>" novalidate>
                             <input type="hidden" name="action" value="dossier">
                             <div class="dossier-grille">
-                                <?php $this->afficherListe('portee', 'Portée du projet', $listes['portees'], $dossier['portee']); ?>
-                                <?php $this->afficherListe('type', 'Type de projet', $listes['types'], $dossier['type']); ?>
+                                <?php $this->afficherSaisie('titre', 'Titre du projet', 'text', $dossier['titre'], ''); ?>
+                                <?php $this->afficherListe('portee', 'National ou international', Listes::PORTEES, $dossier['portee']); ?>
+                                <?php $this->afficherListe('type', 'Type de projet', Listes::TYPES, $dossier['type']); ?>
                                 <?php $this->afficherSaisie('budget', 'Budget demandé (DA)', 'number', $dossier['budget'], 'En dinars, sans espaces'); ?>
                                 <?php $this->afficherSaisie('date_debut', 'Date de début prévue', 'date', $dossier['date_debut'], ''); ?>
                                 <?php $this->afficherSaisie('date_fin', 'Date de fin prévue', 'date', $dossier['date_fin'], ''); ?>
                             </div>
+                            <p class="note">Rempli automatiquement : programme <?= htmlspecialchars($projet['programme']) ?> <?= $projet['annee'] ?>,
+                                <?= htmlspecialchars($projet['etablissement']) ?>, région <?= htmlspecialchars($projet['region']) ?>,
+                                porteur <?= htmlspecialchars($projet['prenom'] . ' ' . $projet['nom']) ?>.</p>
                             <?php $this->afficherErreur($erreur); ?>
                             <button type="submit" class="bouton-vert">Enregistrer et continuer</button>
                         </form>
 <?php
     }
 
-    // Étape 3
-    public function contenuDocuments($projet, $documents, $modifiable, $erreur)
+    // Étape 3 : les partenaires, puis les documents
+    public function contenuAssocies($projet, $details, $erreurs)
     {
 ?>
-                        <p>Ajoutez les pièces de votre dossier. En général :</p>
-                        <ul class="conseils">
-                            <li>le budget prévisionnel ;</li>
-                            <li>les CV de l'équipe ;</li>
-                            <li>les lettres d'engagement des partenaires.</li>
+                        <h3>Partenaires</h3>
+                        <?php $this->afficherPartenaires($projet, $details['partenaires']); ?>
+                        <?php $this->afficherAjoutPartenaire($projet, $details, $erreurs['partenaire'] ?? ''); ?>
+
+                        <h3 class="coupure">Documents associés</h3>
+                        <ul class="liste-lignes">
+                            <?php foreach ($details['documents'] as $document): ?>
+                                <?php $this->afficherDocument($projet, $document); ?>
+                            <?php endforeach; ?>
                         </ul>
+                        <?php $this->afficherAjoutDocument($projet, $erreurs['document'] ?? ''); ?>
 
-                        <?php if (!empty($documents)): ?>
-                            <ul class="liste-lignes">
-                                <?php foreach ($documents as $document): ?>
-                                    <?php $this->afficherDocument($projet, $document, $modifiable); ?>
-                                <?php endforeach; ?>
-                            </ul>
-                        <?php endif; ?>
-
-                        <?php if ($modifiable): ?>
-                            <?php $this->afficherAjoutDocument($projet, $erreur); ?>
-                            <?php if (empty($documents)): ?>
-                                <p class="note">Ajoutez au moins un document pour passer à l'étape suivante.</p>
-                            <?php endif; ?>
+                        <?php if ($projet['etape_actuelle'] == 'draft'): ?>
+                            <div class="coupure">
+                                <?php $this->boutonEtape($projet, 'preparation', 'Le dossier est prêt : passer en Préparation'); ?>
+                            </div>
                         <?php endif; ?>
 <?php
     }
 
     // Étape 4
-    public function contenuPartenaires($projet, $partenaires)
-    {
-?>
-                        <p>Vérifiez que les partenaires choisis lors de l'intention sont toujours les bons.</p>
-
-                        <?php if (empty($partenaires)): ?>
-                            <p class="vide-fiche">Aucun partenaire n'a été choisi pour ce projet.</p>
-                        <?php else: ?>
-                            <ul class="liste-lignes">
-                                <?php foreach ($partenaires as $partenaire): ?>
-                                    <?php $this->afficherPartenaire($partenaire); ?>
-                                <?php endforeach; ?>
-                            </ul>
-                        <?php endif; ?>
-
-                        <p class="note">Il vous manque un partenaire ? Utilisez « Besoin d'aide ? » : le ministère peut vous en proposer.</p>
-                        <?php $this->boutonEtape($projet, 'preparation', 'Tout est prêt : passer en Préparation'); ?>
-<?php
-    }
-
-    // Étape 5
     public function contenuSoumission($projet, $erreur)
     {
 ?>
                         <ol class="consignes">
                             <li>Déposez votre dossier sur le <strong>portail du programme <?= htmlspecialchars($projet['programme']) ?></strong>,
-                                avant le <?= date('d/m/Y', strtotime($projet['date_cloture'])) ?>.</li>
+                                avant le <?= Composants::date($projet['date_cloture']) ?>.</li>
                             <li>Revenez ici et indiquez la date à laquelle vous l'avez déposé.</li>
                         </ol>
                         <p class="avertissement">Après cette déclaration, le projet est verrouillé : le dossier ne pourra plus être modifié.</p>
@@ -429,17 +331,17 @@ class ProjetView
 <?php
     }
 
-    // Étape 6
+    // Étape 5
     public function contenuAttente($projet)
     {
 ?>
                         <p>Rien à faire pour l'instant. Le projet passera automatiquement en <strong>Évaluation</strong>
-                           le lendemain de la clôture de l'appel (<?= date('d/m/Y', strtotime($projet['date_cloture'])) ?>).</p>
+                           le lendemain de la clôture de l'appel (<?= Composants::date($projet['date_cloture']) ?>).</p>
 <?php
     }
 
-    // Étape 7
-    public function contenuDecision($projet, $causes, $erreur)
+    // Étape 6
+    public function contenuDecision($projet, $erreur)
     {
 ?>
                         <p>Le programme vous a communiqué son résultat ? Enregistrez-le ici.</p>
@@ -453,7 +355,7 @@ class ProjetView
                             </fieldset>
 
                             <div id="zone-refus" hidden>
-                                <?php $this->afficherChoixCause('Cause du refus', 'Choisir une cause', $causes); ?>
+                                <?php $this->afficherChoixCause('Cause du refus', 'Choisir une cause'); ?>
                                 <?php $this->afficherPrecisions(); ?>
                             </div>
 
@@ -477,7 +379,7 @@ class ProjetView
     }
 
     // Appel clôturé sans soumission : la raison, puis archivage
-    public function afficherJustification($projet, $causes, $erreur)
+    public function afficherJustification($projet, $erreur)
     {
 ?>
         <section class="carte carte-justif" aria-labelledby="titre-justif">
@@ -486,7 +388,7 @@ class ProjetView
             <p>L'appel est clôturé et le projet n'a pas été soumis. Expliquez pourquoi : le projet sera ensuite archivé.</p>
             <form method="post" action="index.php?page=projet&id=<?= $projet['id_projet'] ?>" class="etape-form">
                 <input type="hidden" name="action" value="justifier">
-                <?php $this->afficherChoixCause('Raison principale', 'Choisir une raison', $causes); ?>
+                <?php $this->afficherChoixCause('Raison principale', 'Choisir une raison'); ?>
                 <?php $this->afficherPrecisions(); ?>
                 <?php $this->afficherErreur($erreur); ?>
                 <button type="submit" class="bouton-vert">Enregistrer et archiver le projet</button>
@@ -496,12 +398,12 @@ class ProjetView
     }
 
     // « Cause : Budget. Précisions… »
-    public function texteCause($mot, $cause, $causes)
+    public function texteCause($mot, $cause)
     {
         if (!$cause) {
             return '';
         }
-        $texte = $mot . ' : ' . $causes[$cause['type_cause']] . '.';
+        $texte = $mot . ' : ' . Listes::CAUSES[$cause['type_cause']] . '.';
         if ($cause['commentaire'] != '') {
             $texte .= ' ' . htmlspecialchars($cause['commentaire']);
         }
@@ -510,23 +412,20 @@ class ProjetView
 
     // ==================== Petits morceaux de formulaire ====================
 
-    // Une liste déroulante (portée, type)
-    public function afficherListe($id, $etiquette, $options, $valeur)
+    // Une liste déroulante (portée, type, pays)
+    public function afficherListe($id, $etiquette, $options, $valeur, $invite = 'Non renseigné')
     {
 ?>
                                 <div class="champ-fiche">
                                     <label for="<?= $id ?>"><?= $etiquette ?></label>
                                     <select id="<?= $id ?>" name="<?= $id ?>">
-                                        <option value="">Non renseigné</option>
-                                        <?php foreach ($options as $cle => $nom): ?>
-                                            <option value="<?= $cle ?>" <?php if ($cle == $valeur): ?>selected<?php endif; ?>><?= $nom ?></option>
-                                        <?php endforeach; ?>
+                                        <?php Composants::options($options, $valeur, $invite); ?>
                                     </select>
                                 </div>
 <?php
     }
 
-    // Une zone de saisie (budget, dates), avec une petite aide facultative
+    // Une zone de saisie (titre, budget, dates), avec une petite aide facultative
     public function afficherSaisie($id, $etiquette, $type, $valeur, $aide)
     {
 ?>
@@ -541,16 +440,13 @@ class ProjetView
 <?php
     }
 
-    // La liste déroulante des causes (refus et non-soumission)
-    public function afficherChoixCause($etiquette, $invite, $causes)
+    // La liste déroulante des causes (refus, non-soumission et abandon)
+    public function afficherChoixCause($etiquette, $invite)
     {
 ?>
                 <label for="type_cause"><?= $etiquette ?></label>
                 <select id="type_cause" name="type_cause">
-                    <option value=""><?= $invite ?></option>
-                    <?php foreach ($causes as $cle => $nom): ?>
-                        <option value="<?= $cle ?>"><?= $nom ?></option>
-                    <?php endforeach; ?>
+                    <?php Composants::options(Listes::CAUSES, '', $invite); ?>
                 </select>
 <?php
     }
@@ -576,8 +472,8 @@ class ProjetView
 
     // ==================== Documents et partenaires ====================
 
-    // Une ligne de document : nom, taille, télécharger (et supprimer si modifiable)
-    public function afficherDocument($projet, $document, $modifiable)
+    // Une ligne de document : nom, taille, télécharger, supprimer
+    public function afficherDocument($projet, $document)
     {
         $lien = 'index.php?page=projet&id=' . $projet['id_projet'] . '&telecharger=' . $document['id_document'];
 ?>
@@ -586,19 +482,25 @@ class ProjetView
                                     <span class="ligne-detail"><?= $this->tailleLisible($document['taille']) ?></span>
                                     <span class="ligne-actions">
                                         <a href="<?= $lien ?>" class="bouton-petit">Télécharger</a>
-                                        <?php if ($modifiable): ?>
-                                            <form method="post" action="index.php?page=projet&id=<?= $projet['id_projet'] ?>">
-                                                <input type="hidden" name="action" value="supprimer_document">
-                                                <input type="hidden" name="id_document" value="<?= $document['id_document'] ?>">
-                                                <button type="submit" class="bouton-petit bouton-retirer">Supprimer</button>
-                                            </form>
-                                        <?php endif; ?>
+                                        <?php $this->boutonRetirer($projet, 'supprimer_document', 'id_document', $document['id_document'], 'Supprimer'); ?>
                                     </span>
                                 </li>
 <?php
     }
 
-    // La zone d'envoi d'un fichier
+    // Le petit bouton rouge d'une ligne (sert pour les documents et pour les partenaires)
+    public function boutonRetirer($projet, $action, $champ, $id, $texte)
+    {
+?>
+                                        <form method="post" action="index.php?page=projet&id=<?= $projet['id_projet'] ?>">
+                                            <input type="hidden" name="action" value="<?= $action ?>">
+                                            <input type="hidden" name="<?= $champ ?>" value="<?= $id ?>">
+                                            <button type="submit" class="bouton-petit bouton-retirer"><?= $texte ?></button>
+                                        </form>
+<?php
+    }
+
+    // Un seul bouton : choisir un fichier l'envoie tout de suite (voir projet.js)
     // enctype="multipart/form-data" est obligatoire pour envoyer un fichier
     public function afficherAjoutDocument($projet, $erreur)
     {
@@ -606,12 +508,9 @@ class ProjetView
                         <form method="post" action="index.php?page=projet&id=<?= $projet['id_projet'] ?>"
                               enctype="multipart/form-data" class="ajout-document">
                             <input type="hidden" name="action" value="document">
-                            <div class="ajout-texte">
-                                <label for="fichier">Ajouter un document</label>
-                                <span>PDF, Word, Excel, PNG ou JPG · 5 Mo au maximum</span>
-                                <input type="file" id="fichier" name="fichier" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg">
-                            </div>
-                            <button type="submit" class="bouton-clair">Envoyer le fichier</button>
+                            <input type="file" id="fichier" name="fichier" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg">
+                            <label for="fichier" class="bouton-clair">Ajouter un document</label>
+                            <span>PDF, Word, Excel, PNG ou JPG, 5 Mo au maximum</span>
                         </form>
                         <?php $this->afficherErreur($erreur); ?>
 <?php
@@ -626,24 +525,90 @@ class ProjetView
         return max(1, round($octets / 1024)) . ' Ko';
     }
 
-    // Une ligne de partenaire
-    public function afficherPartenaire($partenaire)
+    public function afficherPartenaires($projet, $partenaires)
     {
 ?>
+                        <?php if (empty($partenaires)): ?>
+                            <p class="vide-fiche">Aucun partenaire pour ce projet.</p>
+                        <?php endif; ?>
+                        <ul class="liste-lignes">
+                            <?php foreach ($partenaires as $partenaire): ?>
                                 <li>
                                     <span class="ligne-titre"><?= htmlspecialchars($partenaire['nom']) ?></span>
                                     <span class="ligne-detail"><?= htmlspecialchars($partenaire['ville']) ?>, <?= htmlspecialchars($partenaire['pays']) ?></span>
                                     <?php if ($partenaire['verifie'] == 0): ?>
                                         <span class="badge badge-attente">À vérifier par le ministère</span>
                                     <?php endif; ?>
+                                    <span class="ligne-actions">
+                                        <?php $this->boutonRetirer($projet, 'retirer_partenaire', 'id_partenaire', $partenaire['id_partenaire'], 'Retirer'); ?>
+                                    </span>
                                 </li>
+                            <?php endforeach; ?>
+                        </ul>
+<?php
+    }
+
+    // Le pays, puis le partenaire. projet.js garde seulement les partenaires du pays choisi,
+    // et montre le nom et la ville si le partenaire n'est pas dans la liste.
+    public function afficherAjoutPartenaire($projet, $details, $erreur)
+    {
+        $saisi = $details['partenaireSaisi'];
+        $pays = array_column($details['pays'], 'nom', 'id_pays');
+?>
+                        <form method="post" action="index.php?page=projet&id=<?= $projet['id_projet'] ?>">
+                            <input type="hidden" name="action" value="partenaire">
+                            <div class="dossier-grille">
+                                <?php $this->afficherListe('id_pays', 'Pays', $pays, $saisi['id_pays'], 'Choisir un pays'); ?>
+                                <div class="champ-fiche">
+                                    <label for="id_partenaire">Partenaire</label>
+                                    <select id="id_partenaire" name="id_partenaire">
+                                        <option value="">Choisir un partenaire</option>
+                                        <?php foreach ($details['tousPartenaires'] as $p): ?>
+                                            <option value="<?= $p['id_partenaire'] ?>" data-pays="<?= $p['id_pays'] ?>"><?= htmlspecialchars($p['nom']) ?></option>
+                                        <?php endforeach; ?>
+                                        <option value="nouveau" <?php if ($saisi['id_partenaire'] == 'nouveau'): ?>selected<?php endif; ?>>Il n'est pas dans la liste</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="dossier-grille" id="zone-nouveau" hidden>
+                                <?php $this->afficherSaisie('nom', 'Nom du partenaire', 'text', $saisi['nom'], ''); ?>
+                                <?php $this->afficherSaisie('ville', 'Ville', 'text', $saisi['ville'], ''); ?>
+                            </div>
+                            <?php $this->afficherErreur($erreur); ?>
+                            <button type="submit" class="bouton-clair">Ajouter ce partenaire</button>
+                        </form>
+<?php
+    }
+
+    // ==================== Abandonner ====================
+
+    // <details> : le bouton ouvre le formulaire, sans JavaScript
+    public function afficherAbandon($projet, $erreur)
+    {
+        $page = 'index.php?page=projet&id=' . $projet['id_projet'];
+?>
+        <details class="abandon" <?php if ($erreur != ''): ?>open<?php endif; ?>>
+            <summary><span>Vous ne voulez plus continuer ce projet ?</span> <span class="bouton-clair">Abandonner le projet</span></summary>
+            <form method="post" action="<?= $page ?>" class="carte etape-form">
+                <input type="hidden" name="action" value="abandonner">
+                <h3>Abandonner ce projet</h3>
+                <p>Il sera archivé : vous pourrez toujours le consulter, mais plus le modifier.</p>
+                <?php $this->afficherChoixCause('Pourquoi abandonnez-vous ?', 'Choisir une raison'); ?>
+                <?php $this->afficherPrecisions(); ?>
+                <?php $this->afficherErreur($erreur); ?>
+                <div class="abandon-boutons">
+                    <button type="submit" class="bouton-fonce">Abandonner le projet</button>
+                    <a href="<?= $page ?>" class="bouton-clair">Garder le projet</a>
+                </div>
+            </form>
+        </details>
 <?php
     }
 
     // ==================== Colonne de droite ====================
 
     // « Besoin d'aide ? » : toujours visible, à toutes les étapes
-    public function afficherAide($projet, $demandes, $besoins, $erreur)
+    public function afficherAide($projet, $demandes, $erreur)
     {
 ?>
         <section class="carte cote-carte aide" aria-labelledby="titre-aide">
@@ -654,19 +619,19 @@ class ProjetView
                 <!-- <details> s'ouvre et se ferme tout seul au clic, sans JavaScript -->
                 <details class="aide-details" <?php if ($erreur != ''): ?>open<?php endif; ?>>
                     <summary class="bouton-clair">Demander de l'aide</summary>
-                    <?php $this->afficherNouvelleDemande($projet, $besoins, $erreur); ?>
+                    <?php $this->afficherNouvelleDemande($projet, $erreur); ?>
                 </details>
             <?php endif; ?>
 
             <?php foreach ($demandes as $demande): ?>
-                <?php $this->afficherDemande($demande, $besoins); ?>
+                <?php $this->afficherDemande($demande); ?>
             <?php endforeach; ?>
         </section>
 <?php
     }
 
     // Le formulaire d'une nouvelle demande
-    public function afficherNouvelleDemande($projet, $besoins, $erreur)
+    public function afficherNouvelleDemande($projet, $erreur)
     {
 ?>
                     <form method="post" action="index.php?page=projet&id=<?= $projet['id_projet'] ?>" class="nouvelle-demande">
@@ -674,10 +639,7 @@ class ProjetView
                         <div class="champ-fiche">
                             <label for="type_besoin">Type d'aide</label>
                             <select id="type_besoin" name="type_besoin">
-                                <option value="">Choisir</option>
-                                <?php foreach ($besoins as $cle => $nom): ?>
-                                    <option value="<?= $cle ?>"><?= $nom ?></option>
-                                <?php endforeach; ?>
+                                <?php Composants::options(Listes::BESOINS, '', 'Choisir'); ?>
                             </select>
                         </div>
                         <div class="champ-fiche">
@@ -692,7 +654,7 @@ class ProjetView
     }
 
     // Une demande avec son état et, s'il y en a une, la réponse du ministère
-    public function afficherDemande($demande, $besoins)
+    public function afficherDemande($demande)
     {
         $statuts = [
             'en_attente' => ['En attente', 'badge-attente'],
@@ -703,10 +665,10 @@ class ProjetView
 ?>
             <div class="demande">
                 <div class="demande-haut">
-                    <span class="ligne-titre"><?= $besoins[$demande['type_besoin']] ?></span>
+                    <span class="ligne-titre"><?= Listes::BESOINS[$demande['type_besoin']] ?></span>
                     <span class="badge <?= $statut[1] ?>"><?= $statut[0] ?></span>
                 </div>
-                <span class="ligne-detail">Demandé le <?= date('d/m/Y', strtotime($demande['date_demande'])) ?></span>
+                <span class="ligne-detail">Demandé le <?= Composants::date($demande['date_demande']) ?></span>
                 <?php if ($demande['reponse'] != ''): ?>
                     <p class="encadre"><strong>Réponse :</strong> <?= nl2br(htmlspecialchars($demande['reponse'])) ?></p>
                 <?php endif; ?>
@@ -714,41 +676,18 @@ class ProjetView
 <?php
     }
 
-    // Les avis des évaluateurs (la carte n'apparaît que s'il y en a)
-    public function afficherAvis($avis)
+    // Les commentaires des évaluateurs : la carte apparaît après la décision
+    public function afficherAvis($projet, $avis, $saisie)
     {
-        if (empty($avis)) {
+        $decide = in_array($projet['etape_actuelle'], ['accepte', 'refuse']);
+        if (!$decide && count($avis) == 0) {
             return;
         }
-        $categories = [
-            'eligibilite' => 'Éligibilité', 'partenaires' => 'Partenaires', 'delais' => 'Délais',
-            'budget' => 'Budget', 'qualite_scientifique' => 'Qualité scientifique',
-            'criteres_evaluation' => 'Critères d\'évaluation', 'autre' => 'Autre'
-        ];
+        $vue = new AvisView();
 ?>
-        <section class="carte cote-carte" aria-labelledby="titre-avis">
-            <h2 id="titre-avis">Avis des évaluateurs</h2>
-            <?php foreach ($avis as $unAvis): ?>
-                <?php $this->afficherUnAvis($unAvis, $categories); ?>
-            <?php endforeach; ?>
+        <section class="carte cote-carte">
+            <?php $vue->afficher($avis, $projet['id_projet'], $decide, $saisie); ?>
         </section>
-<?php
-    }
-
-    // Un avis : catégorie, date, texte et recommandation
-    public function afficherUnAvis($avis, $categories)
-    {
-?>
-            <div class="demande">
-                <div class="demande-haut">
-                    <span class="badge badge-cours"><?= $categories[$avis['categorie']] ?></span>
-                    <span class="ligne-detail"><?= date('d/m/Y', strtotime($avis['date_commentaire'])) ?></span>
-                </div>
-                <p><?= nl2br(htmlspecialchars($avis['texte'])) ?></p>
-                <?php if ($avis['recommandation'] != ''): ?>
-                    <p class="encadre"><strong>Recommandation :</strong> <?= nl2br(htmlspecialchars($avis['recommandation'])) ?></p>
-                <?php endif; ?>
-            </div>
 <?php
     }
 

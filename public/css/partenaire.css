@@ -1,0 +1,34 @@
+/* ===== La fiche d'un partenaire (préfixe f-). Le reste vient de national.css ===== */
+
+/* Les 4 chiffres */
+.f-chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.f-chiffre { padding: 16px 20px; }
+.f-chiffre strong { font-size: 28px; line-height: 1.3; color: var(--grenat); }
+.f-titre { margin: 0; padding: 20px 24px 14px; font-size: 18px; font-weight: 600; color: #1F1416; }
+
+/* La vérification */
+.f-verifier { background: #FFFBEB; border-color: #FDE68A; }
+.f-choix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.f-bouton {
+    padding: 14px 16px; text-align: left; border: 1px solid #CFC2BF; border-radius: 10px;
+    background: #FFFFFF; color: #1F1416; font: inherit; cursor: pointer;
+}
+.f-bouton:hover { background: #FCFAF9; }
+.f-bouton[aria-pressed="true"] { border-color: var(--grenat); box-shadow: inset 0 0 0 1px var(--grenat); background: var(--pale); }
+.f-bouton:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+
+/* Les formulaires. Sans la deuxième ligne, « display: flex » les montrerait même cachés */
+.f-form { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.f-form[hidden] { display: none; }
+.f-champs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
+.f-bon { width: 100%; max-width: 520px; }
+.f-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.f-boutons { display: flex; flex-wrap: wrap; gap: 12px; }
+.n-bloc .f-erreur { color: #B91C1C; font-weight: 600; }
+
+@media (max-width: 900px) {
+    .f-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .f-choix, .f-champs { grid-template-columns: minmax(0, 1fr); }
+}

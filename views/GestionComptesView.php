@@ -1,10 +1,11 @@
 <?php
+require_once 'views/Composants.php';
 class GestionComptesView
 {
     public function afficher($d)
     {
-        $titre = 'Comptes à valider';
-        $styles = ['public/css/gestion.css'];
+        $titre = 'Comptes des chercheurs';
+        $styles = ['public/css/gestion.css', 'public/css/administration.css'];
         $scripts = ['public/js/gestion-comptes.js'];
 
         require 'views/gabarit/entete.php';
@@ -12,16 +13,10 @@ class GestionComptesView
 
 <main class="page-chercheur gestion">
 
-    <div class="page-haut">
-        <div>
-            <h1>Comptes à valider</h1>
-            <p class="page-sous-titre">Les chercheurs de votre établissement qui demandent un accès à la plateforme.</p>
-        </div>
-    </div>
+    <?php Composants::enTetePage($titre, 'Validez les inscriptions et gérez les comptes de votre établissement.'); ?>
 
-    <?php if ($d['message'] != ''): ?>
-        <p class="g-message" role="status"><?= htmlspecialchars($d['message']) ?></p>
-    <?php endif; ?>
+    <?php Composants::reussite($d['message']); ?>
+    <?php Composants::lien($d['lien']); ?>
 
     <?php $this->afficherOnglets($d['onglet'], $d['compteurs']); ?>
 
@@ -41,7 +36,7 @@ class GestionComptesView
 
     // ==================== Les onglets ====================
 
-    // Les trois onglets sont de simples liens : &onglet=attente, valides ou refuses
+    // Les onglets sont de simples liens : &onglet=attente, valides, refuses ou desactives
     public function afficherOnglets($actif, $compteurs)
     {
 ?>
@@ -49,11 +44,12 @@ class GestionComptesView
         <?php $this->afficherOnglet('attente', 'En attente', $compteurs['en_attente'], $actif); ?>
         <?php $this->afficherOnglet('valides', 'Validés', $compteurs['valide'], $actif); ?>
         <?php $this->afficherOnglet('refuses', 'Refusés', $compteurs['refuse'], $actif); ?>
+        <?php $this->afficherOnglet('desactives', 'Désactivés', $compteurs['desactive'], $actif); ?>
     </nav>
 <?php
     }
 
-    // Un onglet (sert 3 fois)
+    // Un onglet (sert 4 fois)
     public function afficherOnglet($cle, $nom, $nombre, $actif)
     {
 ?>
@@ -110,7 +106,7 @@ class GestionComptesView
     {
         $institutionnel = $this->estInstitutionnel($compte['email'], $domaine);
         $confirme = ($compte['email_verifie'] == 1);
-        $initiales = mb_strtoupper(mb_substr($compte['prenom'], 0, 1) . mb_substr($compte['nom'], 0, 1));
+        $initiales = Composants::initiales($compte['prenom'] . ' ' . $compte['nom']);
         $nomComplet = htmlspecialchars($compte['prenom'] . ' ' . $compte['nom']);
 ?>
         <li class="carte g-demande">
@@ -134,7 +130,11 @@ class GestionComptesView
             <?php $this->afficherAlerte($institutionnel, $confirme); ?>
 
             <div class="g-demande-actions">
-                <?php $this->afficherBoutonValider($compte, $confirme); ?>
+                <?php if ($confirme): ?>
+                    <?php Composants::bouton('gestion-comptes', $compte['id_utilisateur'], 'valider', 'Valider le compte', 'bouton-vert'); ?>
+                <?php else: ?>
+                    <button type="button" class="bouton-vert" disabled>Valider le compte</button>
+                <?php endif; ?>
                 <?php $this->afficherRefus($compte, $motifs); ?>
             </div>
         </li>
@@ -185,24 +185,6 @@ class GestionComptesView
 <?php
     }
 
-    // Le bouton « Valider le compte » (grisé si l'e-mail n'est pas confirmé)
-    public function afficherBoutonValider($compte, $confirme)
-    {
-        if (!$confirme):
-?>
-                <button type="button" class="bouton-vert" disabled>Valider le compte</button>
-<?php
-        else:
-?>
-                <form method="post" action="index.php?page=gestion-comptes">
-                    <input type="hidden" name="action" value="valider">
-                    <input type="hidden" name="id" value="<?= $compte['id_utilisateur'] ?>">
-                    <button type="submit" class="bouton-vert">Valider le compte</button>
-                </form>
-<?php
-        endif;
-    }
-
     // « Refuser » : <details> ouvre et ferme le formulaire tout seul, sans JavaScript
     public function afficherRefus($compte, $motifs)
     {
@@ -216,10 +198,7 @@ class GestionComptesView
 
                         <label for="motif-<?= $id ?>">Motif du refus</label>
                         <select id="motif-<?= $id ?>" name="motif">
-                            <option value="">Choisir un motif</option>
-                            <?php foreach ($motifs as $cle => $nom): ?>
-                                <option value="<?= $cle ?>"><?= $nom ?></option>
-                            <?php endforeach; ?>
+                            <?php Composants::options($motifs, '', 'Choisir un motif'); ?>
                         </select>
 
                         <label for="precision-<?= $id ?>">Précision (facultatif)</label>
@@ -231,29 +210,26 @@ class GestionComptesView
 <?php
     }
 
-    // ==================== Onglets « Validés » et « Refusés » ====================
+    // ==================== Les trois autres onglets ====================
+
+    // Pour chaque onglet : les titres de ses colonnes, et le texte si la liste est vide
+    public $listes = [
+        'valides' => ['Validé le', 'Projets', 'Aucun compte validé', 'Les chercheurs que vous validez apparaîtront ici.'],
+        'refuses' => ['Refusé le', 'Motif', 'Aucun compte refusé', 'Les inscriptions refusées apparaîtront ici, avec leur motif.'],
+        'desactives' => ['Désactivé le', 'Projets', 'Aucun compte désactivé', 'Désactivez le compte d\'un chercheur quand il quitte l\'établissement.']
+    ];
 
     public function afficherListe($comptes, $onglet)
     {
+        [$colonneDate, $colonneInfo, $titreVide, $texteVide] = $this->listes[$onglet];
         if (empty($comptes)) {
-            if ($onglet == 'valides') {
-                $this->afficherVide('Aucun compte validé', 'Les chercheurs que vous validez apparaîtront ici.');
-            } else {
-                $this->afficherVide('Aucun compte refusé', 'Les inscriptions refusées apparaîtront ici, avec leur motif.');
-            }
+            $this->afficherVide($titreVide, $texteVide);
             return;
         }
 ?>
-    <section class="carte g-tableau">
+    <section class="carte g-tableau g-defile">
         <table>
-            <thead>
-                <tr>
-                    <th scope="col">Chercheur</th>
-                    <th scope="col">E-mail</th>
-                    <th scope="col"><?= $onglet == 'valides' ? 'Validé le' : 'Refusé le' ?></th>
-                    <th scope="col"><?= $onglet == 'valides' ? 'Projets' : 'Motif' ?></th>
-                </tr>
-            </thead>
+            <?php Composants::enTetes(['Chercheur', $colonneDate, $colonneInfo, '<span class="m-cache">Actions</span>']); ?>
             <tbody>
                 <?php foreach ($comptes as $compte): ?>
                     <?php $this->afficherLigne($compte, $onglet); ?>
@@ -264,27 +240,38 @@ class GestionComptesView
 <?php
     }
 
-    // Une ligne du tableau (validés ou refusés)
     public function afficherLigne($compte, $onglet)
     {
-        if ($onglet == 'valides') {
-            $date = $compte['date_validation'];
-            $info = $compte['nb_projets'] . ' projet(s)';
-        } else {
-            $date = $compte['date_refus'];
-            $info = $compte['motif_refus'] ?? '—';
-        }
+        $date = ($onglet == 'valides') ? $compte['date_validation'] : $compte['date_arret'];
+        $info = ($onglet == 'refuses') ? ($compte['motif'] ?? '—') : $compte['nb_projets'] . ' projet(s)';
 ?>
                 <tr>
-                    <th scope="row"><?= htmlspecialchars($compte['prenom'] . ' ' . $compte['nom']) ?></th>
-                    <td><?= htmlspecialchars($compte['email']) ?></td>
-                    <td><?= $date ? date('d/m/Y', strtotime($date)) : '—' ?></td>
+                    <th scope="row">
+                        <?= htmlspecialchars($compte['prenom'] . ' ' . $compte['nom']) ?>
+                        <span class="g-petit"><?= htmlspecialchars($compte['email']) ?></span>
+                    </th>
+                    <td><?= Composants::date($date) ?? '—' ?></td>
                     <td><?= htmlspecialchars($info) ?></td>
+                    <td><div class="m-actions"><?php $this->afficherActions($compte, $onglet); ?></div></td>
                 </tr>
 <?php
     }
 
-    // Le message d'une liste vide (sert 3 fois)
+    // Les boutons d'une ligne, selon l'onglet
+    public function afficherActions($compte, $onglet)
+    {
+        $id = $compte['id_utilisateur'];
+        if ($onglet == 'valides') {
+            Composants::bouton('gestion-comptes', $id, 'lien', 'Nouveau mot de passe');
+            Composants::confirmation('gestion-comptes', $id, 'desactiver', 'Désactiver', 'Il ne pourra plus se connecter. Ses projets sont gardés.');
+        } elseif ($onglet == 'desactives') {
+            Composants::bouton('gestion-comptes', $id, 'reactiver', 'Réactiver');
+        } elseif ($compte['email_verifie'] == 1) {
+            Composants::confirmation('gestion-comptes', $id, 'valider', 'Valider quand même', 'Il pourra se connecter.');
+        }
+    }
+
+    // Le message d'une liste vide
     public function afficherVide($titreVide, $texte)
     {
 ?>

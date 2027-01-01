@@ -1,17 +1,15 @@
 <?php
+require_once 'controllers/Controleur.php';
+require_once 'views/Composants.php';
 require_once 'models/ProjetModel.php';
 require_once 'models/ProgrammeModel.php';
 require_once 'views/TableauDeBordView.php';
 
-class TableauDeBordController
+class TableauDeBordController extends Controleur
 {
     public function index()
     {
-        // Seul un chercheur connecté peut voir cette page
-        if (($_SESSION['role'] ?? '') != 'porteur') {
-            header('Location: index.php?page=connexion');
-            exit;
-        }
+        $this->exigerRole(['porteur']);
 
         $idPorteur = $_SESSION['id_utilisateur'];
 
@@ -39,15 +37,8 @@ class TableauDeBordController
         $vue->afficher($prenom, $chiffres, $aFaire, $repartition, $appels);
     }
 
-    // Nombre de jours entre aujourd'hui et une date (négatif si la date est passée)
-    private function joursRestants($date)
-    {
-        $secondes = strtotime($date) - strtotime(date('Y-m-d'));
-        return (int) round($secondes / 86400);
-    }
-
     // Les actions qui attendent le chercheur, de la plus urgente à la moins urgente
-    private function preparerAFaire($projets, $reponses)
+    public function preparerAFaire($projets, $reponses)
     {
         $evaluations = [];
         $justifications = [];
@@ -56,8 +47,8 @@ class TableauDeBordController
         foreach ($projets as $projet) {
             $lien = 'index.php?page=projet&id=' . $projet['id_projet'];
             $titre = '« ' . htmlspecialchars($projet['titre']) . ' »';
-            $pasSoumis = in_array($projet['etape_actuelle'], ['intention', 'draft', 'preparation']);
-            $jours = $this->joursRestants($projet['date_cloture']);
+            $pasSoumis = in_array($projet['etape_actuelle'], Listes::AVANT_SOUMISSION);
+            $jours = Composants::joursRestants($projet['date_cloture']);
 
             // 1. Projet en évaluation : la décision est à enregistrer
             if ($projet['etape_actuelle'] == 'evaluation') {
@@ -85,7 +76,7 @@ class TableauDeBordController
             if ($pasSoumis && $projet['archive'] == 0 && $jours >= 0) {
                 $aSoumettre[] = [
                     'couleur' => '#FB923C',
-                    'titre' => 'Soumettre avant le ' . date('d/m/Y', strtotime($projet['date_cloture'])),
+                    'titre' => 'Soumettre avant le ' . Composants::date($projet['date_cloture']),
                     'texte' => $titre . ' — ' . htmlspecialchars($projet['programme']) . ' ' . $projet['annee']
                              . ', clôture dans ' . $jours . ' jours.',
                     'bouton' => 'Continuer',
@@ -95,21 +86,13 @@ class TableauDeBordController
         }
 
         // 4. Les réponses du ministère à une demande d'accompagnement
-        $nomsBesoins = [
-            'montage_budget' => 'Montage du budget',
-            'recherche_partenaires' => 'Recherche de partenaires',
-            'redaction' => 'Rédaction',
-            'formation_plateforme' => 'Formation à la plateforme',
-            'administratif' => 'Démarche administrative',
-            'autre' => 'Autre besoin'
-        ];
         $lectures = [];
         foreach ($reponses as $reponse) {
             $lectures[] = [
                 'couleur' => '#A7F3D0',
                 'titre' => 'Lire la réponse du ministère',
-                'texte' => 'Votre demande « ' . $nomsBesoins[$reponse['type_besoin']] . ' » a reçu une réponse le '
-                         . date('d/m/Y', strtotime($reponse['date_traitement'])) . '.',
+                'texte' => 'Votre demande « ' . Listes::BESOINS[$reponse['type_besoin']] . ' » a reçu une réponse le '
+                         . Composants::date($reponse['date_traitement']) . '.',
                 'bouton' => 'Lire',
                 'lien' => 'index.php?page=projet&id=' . $reponse['id_projet']
             ];
@@ -120,7 +103,7 @@ class TableauDeBordController
     }
 
     // Combien de projets à chaque étape (les projets archivés sont comptés à part)
-    private function compterParEtape($projets)
+    public function compterParEtape($projets)
     {
         $compte = [
             'intention' => 0, 'draft' => 0, 'preparation' => 0, 'soumission' => 0,
@@ -139,14 +122,14 @@ class TableauDeBordController
     }
 
     // Pour chaque appel ouvert : le chercheur y a-t-il un projet pas encore soumis ?
-    private function marquerBrouillons($appels, $projets)
+    public function marquerBrouillons($appels, $projets)
     {
         foreach ($appels as $i => $appel) {
             $appels[$i]['id_brouillon'] = 0;
 
             foreach ($projets as $projet) {
                 $memeAppel = $projet['id_programme'] == $appel['id_programme'];
-                $pasSoumis = in_array($projet['etape_actuelle'], ['intention', 'draft', 'preparation']);
+                $pasSoumis = in_array($projet['etape_actuelle'], Listes::AVANT_SOUMISSION);
 
                 if ($memeAppel && $pasSoumis && $projet['archive'] == 0) {
                     $appels[$i]['id_brouillon'] = $projet['id_projet'];

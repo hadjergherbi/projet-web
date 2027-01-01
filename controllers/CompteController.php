@@ -1,18 +1,16 @@
 <?php
+require_once 'controllers/Controleur.php';
 require_once 'models/UtilisateurModel.php';
 require_once 'models/ProjetModel.php';
 require_once 'views/CompteView.php';
 
-class CompteController
+class CompteController extends Controleur
 {
     public function index()
     {
-        // Le chercheur et le gestionnaire ont chacun leur page « Mon compte »
-        $role = $_SESSION['role'] ?? '';
-        if ($role != 'porteur' && $role != 'gestionnaire') {
-            header('Location: index.php?page=connexion');
-            exit;
-        }
+        // Toute personne connectée a sa page « Mon compte »
+        $this->exigerRole(['super_admin', 'admin', 'gestionnaire', 'porteur']);
+        $role = $_SESSION['role'];
 
         $idUtilisateur = $_SESSION['id_utilisateur'];
         $modele = new UtilisateurModel();
@@ -24,7 +22,7 @@ class CompteController
         $prenom = $profil['prenom'];
         $nom = $profil['nom'];
 
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        if ($this->formulaireEnvoye()) {
             // La page a deux formulaires : le champ caché « action » dit lequel a été envoyé
             $action = $_POST['action'] ?? '';
 
@@ -37,9 +35,7 @@ class CompteController
                     $modele->modifierNom($idUtilisateur, $prenom, $nom);
                     // Le nom affiché dans le menu vient de la session : on le met à jour
                     $_SESSION['nom'] = $prenom . ' ' . $nom;
-                    $_SESSION['message'] = 'Vos informations sont enregistrées.';
-                    header('Location: index.php?page=compte');
-                    exit;
+                    $this->reussite('Vos informations sont enregistrées.', 'compte');
                 }
             }
 
@@ -51,16 +47,13 @@ class CompteController
 
                 if (count($erreursMotDePasse) == 0) {
                     $modele->changerMotDePasse($idUtilisateur, password_hash($nouveau, PASSWORD_DEFAULT));
-                    $_SESSION['message'] = 'Votre mot de passe a été changé.';
-                    header('Location: index.php?page=compte');
-                    exit;
+                    $this->reussite('Votre mot de passe a été changé.', 'compte');
                 }
             }
         }
 
         // Le message de réussite (affiché une seule fois)
-        $message = $_SESSION['message'] ?? '';
-        unset($_SESSION['message']);
+        $message = $this->lireMessage();
 
         // Les chiffres des projets n'ont de sens que pour un chercheur
         $chiffres = null;
@@ -77,19 +70,12 @@ class CompteController
     public function verifierInfos($prenom, $nom)
     {
         $erreurs = [];
-
-        if ($prenom == '') {
-            $erreurs['prenom'] = 'Saisissez votre prénom.';
-        } elseif (mb_strlen($prenom) > 100) {
-            $erreurs['prenom'] = 'Le prénom est trop long (100 caractères au maximum).';
+        if ($prenom == '' || mb_strlen($prenom) > 100) {
+            $erreurs['prenom'] = 'Saisissez votre prénom (100 caractères au maximum).';
         }
-
-        if ($nom == '') {
-            $erreurs['nom'] = 'Saisissez votre nom.';
-        } elseif (mb_strlen($nom) > 100) {
-            $erreurs['nom'] = 'Le nom est trop long (100 caractères au maximum).';
+        if ($nom == '' || mb_strlen($nom) > 100) {
+            $erreurs['nom'] = 'Saisissez votre nom (100 caractères au maximum).';
         }
-
         return $erreurs;
     }
 
@@ -103,8 +89,8 @@ class CompteController
             $erreurs['actuel'] = 'Le mot de passe actuel est incorrect.';
         }
 
-        if (strlen($nouveau) < 8) {
-            $erreurs['nouveau'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+        if ($this->verifierNouveau($nouveau, $nouveau) != '') {
+            $erreurs['nouveau'] = $this->verifierNouveau($nouveau, $nouveau);
         } elseif ($nouveau == $actuel) {
             $erreurs['nouveau'] = 'Le nouveau mot de passe doit être différent de l\'actuel.';
         }

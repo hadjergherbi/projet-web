@@ -1,0 +1,25 @@
+/* ===== Page « Causes d'échec » (préfixe e-). Le reste vient de tableau-national.css ===== */
+.e-filtres { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding: 20px; }
+.e-filtres .t-champ { flex: 1 1 170px; }
+.e-ligne-3-2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.e-premiere { display: block; margin: 4px 0; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--grenat); }
+
+/* Une cause : nom, barre, nombre, pourcentage */
+.e-cause { display: grid; grid-template-columns: 180px 1fr 28px 46px; gap: 12px; align-items: center; }
+.e-cause strong, .e-cause .t-petit { text-align: right; }
+.e-barre { display: flex; gap: 2px; min-width: 0; }
+.e-barre > span { display: block; height: 16px; }
+.e-barre > span:last-child { border-radius: 0 4px 4px 0; }
+.e-refuse { background: #B91C1C; }
+.e-jamais { background: #D97706; }
+.e-normal { background: #CDB9B4; }
+.e-pire { background: var(--grenat); }
+.t-bloc .e-conseil { padding: 10px 12px; border-radius: 8px; background: #FAF7F6; font-size: 15px; }
+
+.e-tableau th:last-child, .e-tableau td:last-child { padding-left: 24px; text-align: left; }
+.e-avis { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid #F0E7E4; }
+.e-avis p { overflow-wrap: anywhere; }
+.e-avis .t-lien { align-self: flex-start; font-size: 15px; }
+
+@media (max-width: 1150px) { .e-ligne-3-2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .e-cause { grid-template-columns: 110px 1fr 24px 40px; gap: 8px; font-size: 14px; } }

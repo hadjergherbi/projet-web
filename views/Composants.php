@@ -1,17 +1,12 @@
 <?php
+require_once 'config/Listes.php';
+
 // Morceaux de page réutilisés par plusieurs vues.
 // On les appelle ainsi : Composants::message('erreur', 'Titre', 'Texte');
 class Composants
 {
-    // Nom lisible de chaque étape d'un projet
-    private static $nomsEtapes = [
-        'intention' => 'Intention', 'draft' => 'Draft', 'preparation' => 'Préparation',
-        'soumission' => 'Soumission', 'evaluation' => 'Évaluation',
-        'accepte' => 'Accepté', 'refuse' => 'Refusé'
-    ];
-
     // Couleur du point de chaque étape
-    private static $couleursEtapes = [
+    public static $couleursEtapes = [
         'intention' => '#64748B', 'draft' => '#94A3B8', 'preparation' => '#0EA5E9',
         'soumission' => '#2563EB', 'evaluation' => '#7C3AED',
         'accepte' => '#059669', 'refuse' => '#DC2626'
@@ -19,12 +14,79 @@ class Composants
 
     public static function nomEtape($etape)
     {
-        return self::$nomsEtapes[$etape];
+        return Listes::ETAPES[$etape] ?? Listes::ARCHIVAGES[$etape];
     }
 
     public static function couleurEtape($etape)
     {
         return self::$couleursEtapes[$etape];
+    }
+
+    // ---------- Petits calculs pour l'affichage ----------
+
+    // '2026-12-31' devient '31/12/2026' (et une date vide reste vide)
+    public static function date($date)
+    {
+        return $date ? date('d/m/Y', strtotime($date)) : null;
+    }
+
+    // Nombre de jours entre aujourd'hui et une date (négatif si la date est passée)
+    public static function joursRestants($date)
+    {
+        return (int) round((strtotime($date) - strtotime(date('Y-m-d'))) / 86400);
+    }
+
+    // On ne divise jamais par zéro : « — » s'il n'y a rien à calculer
+    public static function pourcent($partie, $total)
+    {
+        return ($total == 0) ? '—' : round($partie * 100 / $total) . ' %';
+    }
+
+    // « Karim Meziane » donne « KM »
+    public static function initiales($nom)
+    {
+        $mots = explode(' ', $nom);
+        return mb_strtoupper(mb_substr($mots[0], 0, 1) . mb_substr(end($mots), 0, 1));
+    }
+
+    // ---------- Petits morceaux de page ----------
+
+    // Le message vert après une action réussie (rien s'il est vide)
+    public static function reussite($message)
+    {
+        if ($message != '') {
+?>
+<p class="message-ok" role="status"><?= htmlspecialchars($message) ?></p>
+<?php
+        }
+    }
+
+    // Les choix d'une liste déroulante. $options : [valeur => texte affiché]
+    // $choixVide est le premier choix (« Tous »...) ; '' pour ne pas en mettre.
+    public static function options($options, $valeur = '', $choixVide = '')
+    {
+?>
+<?php if ($choixVide != ''): ?>
+    <option value=""><?= $choixVide ?></option>
+<?php endif; ?>
+<?php foreach ($options as $cle => $texte): ?>
+    <option value="<?= $cle ?>" <?php if ($cle == $valeur): ?>selected<?php endif; ?>><?= htmlspecialchars($texte) ?></option>
+<?php endforeach; ?>
+<?php
+    }
+
+    // La première ligne d'un tableau. $colonnes : les titres, de gauche à droite
+    public static function enTetes($colonnes)
+    {
+?>
+<thead>
+    <tr>
+        <?php foreach ($colonnes as $colonne): ?>
+            <th scope="col"><?= $colonne ?></th>
+        <?php endforeach; ?>
+    </tr>
+</thead>
+<?php
     }
 
     // Petite pastille avec un point de couleur (« Accepté », « Draft »...)
@@ -94,6 +156,49 @@ class Composants
 <?php
     }
 
+    // Le lien à copier pour que quelqu'un choisisse son mot de passe ('' : rien n'est affiché)
+    public static function lien($lien)
+    {
+        if ($lien == '') {
+            return;
+        }
+?>
+<div class="lien-acces">
+    <p><strong>Transmettez-lui ce lien.</strong> Il marche une seule fois, pendant 7 jours.</p>
+    <p><a href="<?= htmlspecialchars($lien) ?>"><?= htmlspecialchars($lien) ?></a></p>
+</div>
+<?php
+    }
+
+    // Un bouton qui envoie une action pour une ligne (petit formulaire POST)
+    public static function bouton($page, $id, $action, $texte, $classe = 'bouton-clair')
+    {
+?>
+<form method="post" action="index.php?page=<?= $page ?>">
+    <input type="hidden" name="action" value="<?= $action ?>">
+    <input type="hidden" name="id" value="<?= $id ?>">
+    <button type="submit" class="<?= $classe ?>"><?= $texte ?></button>
+</form>
+<?php
+    }
+
+    // Un bouton qui demande une confirmation : <details> s'ouvre et se ferme sans JavaScript
+    public static function confirmation($page, $id, $action, $texte, $question, $type = '')
+    {
+?>
+<details class="m-confirmer">
+    <summary class="bouton-clair"><?= $texte ?></summary>
+    <form method="post" action="index.php?page=<?= $page ?>">
+        <input type="hidden" name="action" value="<?= $action ?>">
+        <input type="hidden" name="id" value="<?= $id ?>">
+        <?php if ($type != ''): ?><input type="hidden" name="type" value="<?= $type ?>"><?php endif; ?>
+        <p class="n-petit"><?= $question ?></p>
+        <button type="submit" class="m-rouge">Confirmer</button>
+    </form>
+</details>
+<?php
+    }
+
     // Un message coloré : type = 'erreur' ou 'info'
     public static function message($type, $titre, $texte)
     {
@@ -152,6 +257,29 @@ class Composants
         <?php endforeach; ?>
     </ol>
 </aside>
+<?php
+    }
+
+    // ---------- Le menu de gauche ----------
+
+    // Une icône : $dessin contient les traits du dessin SVG
+    public static function icone($dessin)
+    {
+?>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><?= $dessin ?></svg>
+<?php
+    }
+
+    // Un lien du menu. $lien : [page, texte, icône, autres pages qui allument ce lien, nombre à afficher (facultatif)]
+    public static function lienMenu($lien, $icones, $pageActuelle)
+    {
+        $actif = ($pageActuelle === $lien[0] || in_array($pageActuelle, $lien[3]));
+?>
+<a href="index.php?page=<?= $lien[0] ?>" <?php if ($actif): ?>aria-current="page"<?php endif; ?>>
+    <?php self::icone($icones[$lien[2]]); ?>
+    <span><?= $lien[1] ?></span>
+    <?php if (($lien[4] ?? 0) > 0): ?><span class="menu-nombre"><?= $lien[4] ?></span><?php endif; ?>
+</a>
 <?php
     }
 }

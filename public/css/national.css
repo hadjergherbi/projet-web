@@ -1,0 +1,77 @@
+/* ===== Espace du ministère : tableau national et fiche projet (préfixe n-) ===== */
+.n-page { max-width: 1240px; }
+.n-page h1 { overflow-wrap: anywhere; }
+.n-petit { display: block; font-size: 14px; font-weight: 400; color: #6B5F62; }
+
+/* ---------- Les filtres ---------- */
+.n-filtres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px; }
+.n-champ { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.n-champ-large { grid-column: 1 / -1; }
+.n-champ label { font-size: 14px; font-weight: 600; color: #4B3B3F; }
+.n-champ input, .n-champ select {
+    width: 100%; min-height: 44px; padding: 0 12px; box-sizing: border-box;
+    background: #FFFFFF; border: 1px solid #CFC2BF; border-radius: 8px; font: inherit; color: #1F1416;
+}
+.n-champ input:focus-visible, .n-champ select:focus-visible, .n-retour:focus-visible, .n-titre:focus-visible {
+    outline: 3px solid var(--rose); outline-offset: 1px;
+}
+.n-filtres-bas {
+    grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 12px;
+}
+.n-case { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.n-case input { width: 18px; height: 18px; accent-color: var(--grenat); }
+.n-boutons { display: flex; gap: 12px; }
+
+/* ---------- Les résultats ---------- */
+#n-resultats { display: flex; flex-direction: column; gap: 16px; }
+.n-resume { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 16px 20px; }
+.n-resume dt { font-size: 14px; color: #6B5F62; }
+.n-resume dd { margin: 0; font-size: 24px; font-weight: 700; color: var(--grenat); }
+.n-note { margin: 0; color: #6B5F62; }
+.n-vide { margin: 0; padding: 24px; border: 1px dashed #CFC2BF; border-radius: 12px; color: #4B3B3F; }
+
+.n-cadre { overflow-x: auto; }
+.n-tableau { width: 100%; border-collapse: collapse; }
+.n-tableau th {
+    padding: 12px 16px; text-align: left; font-size: 14px; font-weight: 600;
+    color: #4B3B3F; background: #F8F6F5; border-bottom: 1px solid #E7DCD9;
+}
+.n-tableau td { padding: 14px 16px; vertical-align: top; border-bottom: 1px solid #F0E8E6; }
+.n-tableau tbody tr:last-child td { border-bottom: 0; }
+.n-tableau tbody tr:hover { background: #FCFAF9; }
+.n-titre { font-weight: 600; color: var(--grenat); overflow-wrap: anywhere; }
+.n-ouvert { color: #047857; font-weight: 600; }
+.n-pages { display: flex; align-items: center; justify-content: center; gap: 16px; }
+
+/* ---------- La fiche ---------- */
+.n-retour { align-self: flex-start; color: var(--grenat); font-weight: 600; }
+.n-colonnes { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+.n-colonne { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.n-bloc { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+.n-bloc h2 { margin: 0; font-size: 18px; font-weight: 600; color: #1F1416; }
+.n-bloc p { margin: 0; overflow-wrap: anywhere; }
+.n-cause { background: #FEF2F2; border-color: #FECACA; }
+.n-infos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; }
+.n-infos dt { font-size: 14px; color: #6B5F62; }
+.n-infos dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.n-liste { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.n-liste:empty { display: none; }
+
+/* ---------- Écrans plus petits ---------- */
+@media (max-width: 1150px) {
+    .n-filtres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .n-resume { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .n-colonnes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+    .n-filtres, .n-infos { grid-template-columns: minmax(0, 1fr); }
+    .n-resume { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Le tableau devient une suite de fiches */
+    .n-tableau thead { display: none; }
+    .n-tableau tr { display: block; padding: 12px 0; border-bottom: 1px solid #E7DCD9; }
+    .n-tableau td { display: block; padding: 4px 16px; border: 0; }
+}
+
+/* Les liens des listes (documents) */
+.n-liste a { color: var(--grenat); font-weight: 600; }

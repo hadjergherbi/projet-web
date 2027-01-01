@@ -78,9 +78,7 @@ class InscriptionView
                         <select id="wilaya" name="wilaya" required>
                             <option value="">Choisir votre wilaya</option>
                             <?php foreach ($wilayas as $w): ?>
-                                <option value="<?= $w['id_wilaya'] ?>" <?= ($valeurs['wilaya'] ?? '') == $w['id_wilaya'] ? 'selected' : '' ?>>
-                                    <?= $w['id_wilaya'] ?> — <?= htmlspecialchars($w['nom']) ?>
-                                </option>
+                                <option value="<?= $w['id_wilaya'] ?>" <?php if ($w['id_wilaya'] == ($valeurs['wilaya'] ?? '')): ?>selected<?php endif; ?>><?= $w['id_wilaya'] ?> — <?= htmlspecialchars($w['nom']) ?></option>
                             <?php endforeach; ?>
                         </select>
                         <?php if (isset($erreurs['wilaya'])): ?><p class="erreur-champ"><?= $erreurs['wilaya'] ?></p><?php endif; ?>
@@ -92,7 +90,7 @@ class InscriptionView
                             <?php foreach ($etablissements as $e): ?>
                                 <option value="<?= $e['id_etablissement'] ?>"
                                         data-wilaya="<?= $e['id_wilaya'] ?>"
-                                        data-domaine="<?= htmlspecialchars($e['domaine_email']) ?>"
+                                        data-domaine="<?= htmlspecialchars((string) $e['domaine_email']) ?>"
                                         <?= ($valeurs['etablissement'] ?? '') == $e['id_etablissement'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($e['nom']) ?>
                                 </option>

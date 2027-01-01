@@ -1,0 +1,30 @@
+/* ===== Commentaires des évaluateurs (préfixe v-) ===== */
+.v-avis { display: flex; flex-direction: column; gap: 14px; }
+.v-avis h2 { margin: 0; font-size: 18px; font-weight: 600; color: #1F1416; }
+.v-avis p { margin: 0; overflow-wrap: anywhere; }
+.v-petit { font-size: 14px; color: #6B5F62; }
+
+.v-un { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #F0E7E4; }
+.v-haut { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.v-recommandation { padding: 10px 12px; border-radius: 8px; background: #FAF7F6; font-size: 15px; }
+.v-retirer {
+    min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px;
+    color: #B91C1C; text-decoration: underline; cursor: pointer;
+}
+
+.v-ajout summary { list-style: none; }
+.v-ajout summary::-webkit-details-marker { display: none; }
+.v-form { display: flex; flex-direction: column; margin-top: 16px; }
+.v-form label { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #4B3B3F; }
+.v-form select, .v-form textarea, .v-form input[type="date"] {
+    width: 100%; min-height: 44px; margin-bottom: 16px; padding: 0 12px; box-sizing: border-box;
+    border: 1px solid #CFC2BF; border-radius: 8px; background: #FFFFFF; font: inherit;
+}
+.v-form textarea { padding: 10px 12px; resize: vertical; }
+.v-form .bouton-vert { align-self: flex-start; white-space: normal; }
+.v-avis .v-erreur {
+    margin-bottom: 16px; padding: 10px 14px; border-radius: 8px;
+    background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; font-weight: 600;
+}
+.v-form select:focus-visible, .v-form textarea:focus-visible, .v-form input:focus-visible,
+.v-retirer:focus-visible, .v-ajout summary:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }

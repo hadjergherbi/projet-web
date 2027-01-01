@@ -1,0 +1,75 @@
+/* ===== Gestionnaire : projets de l'établissement et ajout (préfixe gp-) ===== */
+[hidden] { display: none !important; }
+
+.gp-erreur {
+    margin: 0; padding: 10px 14px; border-radius: 8px;
+    background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; font-weight: 600;
+}
+.gp-erreur-champ { font-size: 14px; font-weight: 600; color: #B91C1C; }
+
+/* ---------- La liste ---------- */
+.gp-filtres {
+    display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px 16px;
+    align-items: end; padding: 16px 20px;
+}
+.gp-surveiller { grid-column: 1 / -1; color: #92400E; font-weight: 600; }
+.gp-bilan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.gp-bilan p { margin: 0; color: #4B3B3F; }
+.gp-attention { color: #92400E; font-weight: 700; }
+.gp-bloque { color: #B91C1C; font-weight: 700; }
+.gp-bouton { min-height: 40px; padding: 0 14px; font-size: 14px; }
+
+/* Le formulaire du résultat */
+.gp-resultat summary { list-style: none; }
+.gp-resultat summary::-webkit-details-marker { display: none; }
+.gp-form { display: flex; flex-direction: column; gap: 14px; width: 260px; margin-top: 12px; }
+.gp-form fieldset { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; border: 0; }
+.gp-form legend { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #4B3B3F; }
+.gp-form fieldset label { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.gp-refus { display: flex; flex-direction: column; gap: 14px; }
+.gp-form textarea {
+    width: 100%; padding: 10px 12px; box-sizing: border-box; resize: vertical;
+    border: 1px solid #CFC2BF; border-radius: 8px; font: inherit;
+}
+.gp-form input[type="radio"], .gp-carte input, .gp-pays input { width: 18px; height: 18px; margin: 0; accent-color: var(--grenat); }
+
+/* ---------- L'ajout ---------- */
+.gp-ajout { display: flex; flex-direction: column; gap: 16px; max-width: 900px; }
+.gp-titre { display: flex; gap: 14px; align-items: flex-start; }
+.gp-numero {
+    flex: 0 0 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    border-radius: 15px; background: var(--grenat); color: #FFFFFF; font-weight: 700;
+}
+.gp-choix { display: grid; gap: 12px; }
+.gp-choix-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gp-choix-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gp-carte {
+    display: flex; gap: 10px; align-items: flex-start; padding: 14px;
+    border: 1px solid #CFC2BF; border-radius: 10px; cursor: pointer;
+}
+.gp-carte input { flex: 0 0 18px; margin-top: 3px; }
+.gp-carte:hover { background: #FAF7F6; }
+.gp-carte:has(input:checked) { border-color: var(--grenat); background: var(--pale); }
+.gp-carte:has(input:focus-visible) { outline: 3px solid var(--rose); outline-offset: 1px; }
+.gp-court { max-width: 460px; }
+.gp-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.gp-grille > :nth-child(n+3) { grid-column: 1 / -1; }
+.gp-info { padding: 10px 12px; border-radius: 8px; background: #EFF6FF; color: #1E3A8A; font-size: 15px; }
+.gp-partenaires summary { min-height: 32px; cursor: pointer; font-weight: 600; color: var(--grenat); }
+.gp-pays {
+    display: flex; flex-direction: column; gap: 14px; max-height: 280px; overflow-y: auto;
+    margin-top: 8px; padding: 14px; border: 1px solid #E7DCD9; border-radius: 10px;
+}
+.gp-pays fieldset { margin: 0; padding: 0; border: 0; }
+.gp-pays legend { font-size: 14px; font-weight: 600; color: #6B5F62; }
+.gp-pays label { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.gp-fin { display: flex; justify-content: flex-end; gap: 12px; }
+
+@media (max-width: 1100px) {
+    .gp-filtres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gp-choix-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .gp-filtres, .gp-choix-2, .gp-choix-4, .gp-grille { grid-template-columns: minmax(0, 1fr); }
+    .gp-form { width: 100%; }
+}

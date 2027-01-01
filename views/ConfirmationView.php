@@ -3,7 +3,7 @@ require_once 'views/Composants.php';
 
 class ConfirmationView
 {
-    public function afficher($cas, $email, $role, $lien)
+    public function afficher($cas, $email, $role, $lien, $erreur = '')
     {
         $titre = 'Confirmation du compte';
         $styles = ['public/css/connexion.css'];
@@ -22,7 +22,7 @@ class ConfirmationView
             } elseif ($cas == 'confirme') {
                 $this->afficherConfirme($email, $role);
             } else {
-                $this->afficherInvalide();
+                $this->afficherInvalide($email, $erreur);
             }
             ?>
         </div>
@@ -105,12 +105,16 @@ class ConfirmationView
     }
 
     // Cas 3 : le lien ne marche plus
-    public function afficherInvalide()
+    public function afficherInvalide($email, $erreur)
     {
 ?>
             <h1>Lien invalide</h1>
             <div class="filet"></div>
-            <?php Composants::message('erreur', "Ce lien n'est plus valable", "Il a déjà été utilisé ou il a expiré. Contactez l'administration de la plateforme."); ?>
+            <?php Composants::message('erreur', "Ce lien n'est plus valable", 'Il a déjà été utilisé ou il a expiré. Votre inscription est gardée : il faut seulement un nouveau lien.'); ?>
+            <form method="post" action="index.php?page=nouveau-lien">
+                <?php Composants::champ('email', 'Votre adresse e-mail', $email, $erreur, 'email', 'email'); ?>
+                <button type="submit" class="connexion-bouton">Recevoir un nouveau lien</button>
+            </form>
             <p><a href="index.php?page=connexion">Aller à la connexion</a></p>
 <?php
     }

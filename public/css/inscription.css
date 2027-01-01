@@ -14,25 +14,6 @@
     min-width: 0;
 }
 
-/* Choix du profil : deux cartes */
-.profils {
-    border: 0;
-    margin: 0 0 20px;
-    padding: 0;
-}
-
-.profils legend {
-    padding: 0;
-    margin-bottom: 12px;
-    font-weight: 600;
-}
-
-.profils-cartes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
 .profil {
     flex: 1 1 240px;
     min-width: 0;
@@ -59,19 +40,6 @@
     background: var(--pale);
     border-color: var(--grenat);
     box-shadow: 0 0 0 1px var(--grenat);
-}
-
-.profil-nom {
-    display: block;
-    margin-bottom: 4px;
-    font-weight: 700;
-}
-
-.profil-texte {
-    display: block;
-    font-size: 15px;
-    line-height: 1.4;
-    color: var(--texte-doux);
 }
 
 /* Listes déroulantes, comme les champs de texte */

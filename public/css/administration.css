@@ -1,0 +1,49 @@
+/* ===== L'administration du ministère (préfixe m-). Le reste vient de national.css ===== */
+
+/* Le formulaire */
+.m-form { border-color: var(--grenat); gap: 16px; }
+.m-champs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.m-champs textarea {
+    width: 100%; padding: 10px 12px; box-sizing: border-box; resize: vertical;
+    border: 1px solid #CFC2BF; border-radius: 8px; font: inherit; color: #1F1416;
+}
+.m-champs textarea:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+.m-champs input[type="file"] { padding: 9px 12px; }
+.n-page .m-erreur {
+    margin: 0; padding: 10px 14px; border-radius: 8px;
+    background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; font-weight: 600;
+}
+.m-bandeau { margin: 0; padding: 14px 20px; background: #FFFBEB; border-color: #FDE68A; }
+
+/* Les filtres */
+.m-filtres { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.m-filtres .n-champ { flex: 0 1 240px; }
+.m-filtres button[hidden] { display: none; }
+
+/* La liste */
+.m-actions form { margin: 0; }
+.m-tableau td { overflow-wrap: break-word; }
+.m-etab { display: flex; align-items: center; gap: 12px; }
+.m-logo { width: 40px; height: 40px; object-fit: contain; flex: 0 0 40px; }
+.m-mot { display: none; }
+.m-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+
+/* Les boutons de chaque ligne */
+.m-actions { display: flex; justify-content: flex-end; align-items: flex-start; gap: 8px; }
+.m-actions .bouton-clair { padding: 0 12px; }
+.m-confirmer summary { list-style: none; }
+.m-confirmer summary::-webkit-details-marker { display: none; }
+.m-confirmer form { margin-top: 8px; max-width: 200px; }
+.m-confirmer p { margin: 0 0 8px; font-size: 14px; color: #6B5F62; }
+.m-rouge {
+    min-height: 44px; padding: 0 14px; border: 1px solid #B91C1C; border-radius: 8px;
+    background: #B91C1C; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer;
+}
+.m-rouge:focus-visible, .m-confirmer summary:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+
+@media (max-width: 900px) { .m-champs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+    .m-champs { grid-template-columns: minmax(0, 1fr); }
+    .m-mot { display: inline; }
+    .m-actions { flex-wrap: wrap; justify-content: flex-start; }
+}

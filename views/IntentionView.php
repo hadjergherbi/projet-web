@@ -1,4 +1,5 @@
 <?php
+require_once 'views/Composants.php';
 class IntentionView
 {
     public function afficher($programmes, $titreProjet, $idProgramme, $erreurs, $pays, $partenaires, $partenairesChoisis, $nouveaux = [])
@@ -97,8 +98,8 @@ class IntentionView
                             <span>
                                 <strong><?= htmlspecialchars($programme['nom']) ?> <?= $programme['annee'] ?></strong>
                                 <span class="programme-dates">
-                                    Ouvert du <?= date('d/m/Y', strtotime($programme['date_ouverture'])) ?>
-                                    au <?= date('d/m/Y', strtotime($programme['date_cloture'])) ?>
+                                    Ouvert du <?= Composants::date($programme['date_ouverture']) ?>
+                                    au <?= Composants::date($programme['date_cloture']) ?>
                                 </span>
                             </span>
                         </label>

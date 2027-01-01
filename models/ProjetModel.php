@@ -1,12 +1,10 @@
 <?php
-require_once 'config/Database.php';
+require_once 'models/Modele.php';
 
-class ProjetModel
+class ProjetModel extends Modele
 {
     public function getAcceptes()
     {
-        $pdo = Database::getConnexion();
-
         $sql = "SELECT projet.id_projet, projet.titre, projet.type,
                        etablissement.nom AS etablissement, etablissement.ville,
                        programme.nom AS programme, programme.annee
@@ -18,12 +16,11 @@ class ProjetModel
                 ORDER BY programme.annee DESC, projet.titre
                 LIMIT 6";
 
-        return $pdo->query($sql)->fetchAll();
+        return $this->lireTout($sql);
     }
-        public function getTopPays()
-    {
-        $pdo = Database::getConnexion();
 
+    public function getTopPays()
+    {
         $sql = "SELECT pays.nom, COUNT(DISTINCT projet.id_projet) AS nb_projets
                 FROM pays
                 JOIN partenaire ON partenaire.id_pays = pays.id_pays
@@ -35,12 +32,13 @@ class ProjetModel
                 ORDER BY nb_projets DESC, pays.nom
                 LIMIT 5";
 
-        return $pdo->query($sql)->fetchAll();
+        return $this->lireTout($sql);
     }
-    public function getChiffres()  {
-        $pdo=Database::getConnexion();
-        $sql="SELECT
-         (SELECT COUNT(*)
+
+    public function getChiffres()
+    {
+        $sql = "SELECT
+                    (SELECT COUNT(*)
                      FROM projet
                      WHERE supprime = 0 AND etape_actuelle = 'accepte') AS nb_projets,
 
@@ -54,13 +52,11 @@ class ProjetModel
                      JOIN projet ON projet.id_projet = projet_partenaire.id_projet
                      WHERE projet.supprime = 0 AND projet.etape_actuelle = 'accepte') AS nb_pays";
 
-                return $pdo->query($sql)->fetch();
-
+        return $this->lireUn($sql);
     }
+
     public function getDuPorteur($idPorteur)
     {
-        $pdo = Database::getConnexion();
-
         $sql = "SELECT projet.id_projet, projet.titre, projet.type, projet.etape_actuelle, projet.archive,
                        projet.date_creation, projet.id_programme,
                        programme.nom AS programme, programme.annee, programme.date_cloture
@@ -70,16 +66,12 @@ class ProjetModel
                   AND projet.supprime = 0
                 ORDER BY projet.date_creation DESC";
 
-        $requete = $pdo->prepare($sql);
-        $requete->execute([$idPorteur]);
-
-        return $requete->fetchAll();
+        return $this->lireTout($sql, [$idPorteur]);
     }
-        // Les quatre chiffres du tableau de bord d'un chercheur
+
+    // Les quatre chiffres du tableau de bord d'un chercheur
     public function getChiffresPorteur($idPorteur)
     {
-        $pdo = Database::getConnexion();
-
         // SUM(condition) compte les lignes où la condition est vraie
         $sql = "SELECT
                     COUNT(*) AS nb_total,
@@ -93,24 +85,13 @@ class ProjetModel
                 WHERE id_porteur = ?
                   AND supprime = 0";
 
-        $requete = $pdo->prepare($sql);
-        $requete->execute([$idPorteur]);
-        $chiffres = $requete->fetch();
-
-        // Sans aucun projet, SUM renvoie NULL : on remplace par 0
-        foreach ($chiffres as $cle => $valeur) {
-            $chiffres[$cle] = (int) $valeur;
-        }
-
-        return $chiffres;
+        return $this->lireChiffres($sql, [$idPorteur]);
     }
 
     // Les demandes d'accompagnement auxquelles le ministère a répondu
     // ces 30 derniers jours (pour le bloc « À faire » du tableau de bord)
     public function getReponsesRecentes($idPorteur)
     {
-        $pdo = Database::getConnexion();
-
         $sql = "SELECT besoin_accompagnement.type_besoin, besoin_accompagnement.date_traitement,
                        projet.id_projet, projet.titre
                 FROM besoin_accompagnement
@@ -121,246 +102,227 @@ class ProjetModel
                   AND besoin_accompagnement.date_traitement >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
                 ORDER BY besoin_accompagnement.date_traitement DESC";
 
-        $requete = $pdo->prepare($sql);
-        $requete->execute([$idPorteur]);
-
-        return $requete->fetchAll();
+        return $this->lireTout($sql, [$idPorteur]);
     }
 
     // Un projet, seulement s'il appartient bien à ce chercheur
     public function getUnDuPorteur($idProjet, $idPorteur)
     {
-        $pdo = Database::getConnexion();
-
         $sql = "SELECT projet.id_projet, projet.titre, projet.etape_actuelle, projet.archive,
                        projet.date_soumission, projet.portee, projet.type, projet.budget,
                        projet.date_debut, projet.date_fin,
-                       programme.nom AS programme, programme.annee, programme.date_cloture
+                       programme.nom AS programme, programme.annee, programme.date_cloture,
+                       etablissement.nom AS etablissement, region.nom AS region,
+                       utilisateur.prenom, utilisateur.nom
                 FROM projet
                 JOIN programme ON projet.id_programme = programme.id_programme
+                JOIN etablissement ON projet.id_etablissement = etablissement.id_etablissement
+                JOIN wilaya ON etablissement.id_wilaya = wilaya.id_wilaya
+                JOIN region ON wilaya.id_region = region.id_region
+                JOIN utilisateur ON projet.id_porteur = utilisateur.id_utilisateur
                 WHERE projet.id_projet = ?
                   AND projet.id_porteur = ?
                   AND projet.supprime = 0";
 
-        $requete = $pdo->prepare($sql);
-        $requete->execute([$idProjet, $idPorteur]);
-
-        return $requete->fetch();
+        return $this->lireUn($sql, [$idProjet, $idPorteur]);
     }
 
-    // La liste des changements d'étape, du plus récent au plus ancien
+    // La liste des changements d'étape, du plus récent au plus ancien.
+    // UNION ALL ajoute l'abandon ou la non-soumission, qui sont rangés dans cause_echec.
     public function getHistorique($idProjet)
     {
-        $pdo = Database::getConnexion();
-
-        $sql = "SELECT historique_etape.etape, historique_etape.date_changement,
-                       utilisateur.prenom, utilisateur.nom
+        $sql = "SELECT 0 AS fin, id_historique AS numero, etape, date_changement, prenom, nom
                 FROM historique_etape
                 JOIN utilisateur ON historique_etape.id_auteur = utilisateur.id_utilisateur
-                WHERE historique_etape.id_projet = ?
-                ORDER BY historique_etape.date_changement DESC, historique_etape.id_historique DESC";
+                WHERE id_projet = ?
+                UNION ALL
+                SELECT 1, id_cause, nature, date_saisie, prenom, nom
+                FROM cause_echec
+                JOIN utilisateur ON cause_echec.id_auteur = utilisateur.id_utilisateur
+                WHERE id_projet = ? AND nature <> 'refus'
+                ORDER BY date_changement DESC, fin DESC, numero DESC";
 
-        $requete = $pdo->prepare($sql);
-        $requete->execute([$idProjet]);
-
-        return $requete->fetchAll();
+        return $this->lireTout($sql, [$idProjet, $idProjet]);
     }
+
+    // ---------- Les petits enregistrements utilisés par plusieurs méthodes ----------
+
+    // Chaque changement d'étape est noté avec sa date et son auteur
+    public function ajouterHistorique($etape, $idProjet, $idAuteur)
+    {
+        $sql = "INSERT INTO historique_etape (etape, id_projet, id_auteur) VALUES (?, ?, ?)";
+        $this->executer($sql, [$etape, $idProjet, $idAuteur]);
+    }
+
+    public function ajouterPartenaires($idProjet, $idsPartenaires)
+    {
+        foreach ($idsPartenaires as $idPartenaire) {
+            $this->executer("INSERT INTO projet_partenaire (id_projet, id_partenaire) VALUES (?, ?)", [$idProjet, $idPartenaire]);
+        }
+    }
+
+    // Un partenaire retiré reste dans la table partenaire : on efface seulement son lien avec le projet
+    public function retirerPartenaire($idProjet, $idPartenaire)
+    {
+        $this->executer("DELETE FROM projet_partenaire WHERE id_projet = ? AND id_partenaire = ?", [$idProjet, $idPartenaire]);
+    }
+
+    // $nature vaut 'refus', 'non_soumission' ou 'abandon'
+    public function ajouterCause($nature, $typeCause, $commentaire, $idProjet, $idAuteur)
+    {
+        $sql = "INSERT INTO cause_echec (nature, type_cause, commentaire, id_projet, id_auteur) VALUES (?, ?, ?, ?, ?)";
+        $this->executer($sql, [$nature, $typeCause, $commentaire, $idProjet, $idAuteur]);
+    }
+
+    // ---------- Les étapes ----------
 
     // Passer à une autre étape (avant la soumission)
     public function changerEtape($idProjet, $etape, $idAuteur)
     {
-        $pdo = Database::getConnexion();
-        $pdo->beginTransaction();
+        $this->commencer();
 
-        $requete = $pdo->prepare("UPDATE projet SET etape_actuelle = ? WHERE id_projet = ?");
-        $requete->execute([$etape, $idProjet]);
+        $this->executer("UPDATE projet SET etape_actuelle = ? WHERE id_projet = ?", [$etape, $idProjet]);
 
-        $requete = $pdo->prepare("INSERT INTO historique_etape (etape, id_projet, id_auteur) VALUES (?, ?, ?)");
-        $requete->execute([$etape, $idProjet, $idAuteur]);
+        $this->ajouterHistorique($etape, $idProjet, $idAuteur);
 
-        $pdo->commit();
+        $this->terminer();
     }
 
     // Déclarer la soumission : le projet passe à 'soumission' avec sa date de dépôt
     public function soumettre($idProjet, $dateSoumission, $idAuteur)
     {
-        $pdo = Database::getConnexion();
-        $pdo->beginTransaction();
+        $this->commencer();
 
-        $requete = $pdo->prepare("UPDATE projet SET etape_actuelle = 'soumission', date_soumission = ? WHERE id_projet = ?");
-        $requete->execute([$dateSoumission, $idProjet]);
+        $this->executer("UPDATE projet SET etape_actuelle = 'soumission', date_soumission = ? WHERE id_projet = ?", [$dateSoumission, $idProjet]);
 
-        $requete = $pdo->prepare("INSERT INTO historique_etape (etape, id_projet, id_auteur) VALUES ('soumission', ?, ?)");
-        $requete->execute([$idProjet, $idAuteur]);
+        $this->ajouterHistorique('soumission', $idProjet, $idAuteur);
 
-        $pdo->commit();
+        $this->terminer();
     }
+
     public function creerIntention($idPorteur, $idProgramme, $titre, $idsPartenaires = [])
     {
-        $pdo = Database::getConnexion();
-
         // On a besoin de l'établissement du chercheur
-        $requete = $pdo->prepare("SELECT id_etablissement FROM utilisateur WHERE id_utilisateur = ?");
-        $requete->execute([$idPorteur]);
-        $idEtablissement = $requete->fetchColumn();
+        $idEtablissement = $this->lireValeur("SELECT id_etablissement FROM utilisateur WHERE id_utilisateur = ?", [$idPorteur]);
 
         // Tous les INSERT marchent ensemble ou pas du tout
-        $pdo->beginTransaction();
+        $this->commencer();
 
-        $requete = $pdo->prepare("INSERT INTO projet (titre, etape_actuelle, id_etablissement, id_programme, id_porteur)
-                                  VALUES (?, 'intention', ?, ?, ?)");
-        $requete->execute([$titre, $idEtablissement, $idProgramme, $idPorteur]);
-        $idProjet = $pdo->lastInsertId();
+        $sql = "INSERT INTO projet (titre, etape_actuelle, id_etablissement, id_programme, id_porteur)
+                VALUES (?, 'intention', ?, ?, ?)";
+        $this->executer($sql, [$titre, $idEtablissement, $idProgramme, $idPorteur]);
+        $idProjet = $this->dernierId();
 
         // Chaque changement d'étape est noté avec sa date et son auteur
-        $requete = $pdo->prepare("INSERT INTO historique_etape (etape, id_projet, id_auteur)
-                                  VALUES ('intention', ?, ?)");
-        $requete->execute([$idProjet, $idPorteur]);
+        $this->ajouterHistorique('intention', $idProjet, $idPorteur);
 
-        // Un enregistrement par partenaire choisi
-        $requete = $pdo->prepare("INSERT INTO projet_partenaire (id_projet, id_partenaire) VALUES (?, ?)");
-        foreach ($idsPartenaires as $idPartenaire) {
-            $requete->execute([$idProjet, $idPartenaire]);
-        }
+        $this->ajouterPartenaires($idProjet, $idsPartenaires);
 
-        $pdo->commit();
+        $this->terminer();
 
         return $idProjet;
     }
 
-        // Les projets soumis dont l'appel est clôturé passent à l'évaluation
-    public function mettreAJourEvaluations($idPorteur)
+    // Les projets soumis dont l'appel est clôturé passent à l'évaluation.
+    // Pour un seul chercheur, ou pour tous si $idPorteur vaut 0.
+    public function mettreAJourEvaluations($idPorteur = 0)
     {
-        $pdo = Database::getConnexion();
-        $pdo->beginTransaction();
+        $condition = "projet.etape_actuelle = 'soumission' AND programme.date_cloture < CURDATE()
+                      AND (:porteur = 0 OR projet.id_porteur = :porteur)";
+        $valeurs = ['porteur' => $idPorteur];
+        $this->commencer();
 
-        // D'abord la ligne d'historique (tant que l'étape est encore 'soumission')
-        $requete = $pdo->prepare("INSERT INTO historique_etape (etape, id_projet, id_auteur)
-                                  SELECT 'evaluation', projet.id_projet, projet.id_porteur
-                                  FROM projet
-                                  JOIN programme ON projet.id_programme = programme.id_programme
-                                  WHERE projet.id_porteur = ?
-                                    AND projet.etape_actuelle = 'soumission'
-                                    AND programme.date_cloture < CURDATE()");
-        $requete->execute([$idPorteur]);
+        // D'abord la ligne d'historique (tant que l'étape est encore « soumission »)
+        $this->executer("INSERT INTO historique_etape (etape, id_projet, id_auteur)
+                         SELECT 'evaluation', projet.id_projet, projet.id_porteur
+                         FROM projet
+                         JOIN programme ON projet.id_programme = programme.id_programme
+                         WHERE $condition", $valeurs);
 
         // Ensuite le changement d'étape
-        $requete = $pdo->prepare("UPDATE projet
-                                  JOIN programme ON projet.id_programme = programme.id_programme
-                                  SET projet.etape_actuelle = 'evaluation'
-                                  WHERE projet.id_porteur = ?
-                                    AND projet.etape_actuelle = 'soumission'
-                                    AND programme.date_cloture < CURDATE()");
-        $requete->execute([$idPorteur]);
+        $this->executer("UPDATE projet
+                         JOIN programme ON projet.id_programme = programme.id_programme
+                         SET projet.etape_actuelle = 'evaluation'
+                         WHERE $condition", $valeurs);
 
-        $pdo->commit();
+        $this->terminer();
     }
 
     // Enregistrer la décision (accepte ou refuse). Un refus a une cause.
     public function decider($idProjet, $decision, $idAuteur, $typeCause, $commentaire)
     {
-        $pdo = Database::getConnexion();
-        $pdo->beginTransaction();
+        $this->commencer();
 
-        $requete = $pdo->prepare("UPDATE projet SET etape_actuelle = ? WHERE id_projet = ?");
-        $requete->execute([$decision, $idProjet]);
+        $this->executer("UPDATE projet SET etape_actuelle = ? WHERE id_projet = ?", [$decision, $idProjet]);
 
-        $requete = $pdo->prepare("INSERT INTO historique_etape (etape, id_projet, id_auteur) VALUES (?, ?, ?)");
-        $requete->execute([$decision, $idProjet, $idAuteur]);
+        $this->ajouterHistorique($decision, $idProjet, $idAuteur);
 
         if ($decision == 'refuse') {
-            $requete = $pdo->prepare("INSERT INTO cause_echec (nature, type_cause, commentaire, id_projet, id_auteur)
-                                      VALUES ('refus', ?, ?, ?, ?)");
-            $requete->execute([$typeCause, $commentaire, $idProjet, $idAuteur]);
+            $this->ajouterCause('refus', $typeCause, $commentaire, $idProjet, $idAuteur);
         }
 
-        $pdo->commit();
+        $this->terminer();
     }
 
-    // Justifier la non-soumission, puis archiver le projet
-    public function justifierNonSoumission($idProjet, $idAuteur, $typeCause, $commentaire)
+    // Un projet jamais soumis : on enregistre la raison, puis on l'archive.
+    // $nature vaut 'abandon' (avant la clôture) ou 'non_soumission' (après)
+    public function archiver($nature, $idProjet, $idAuteur, $typeCause, $commentaire)
     {
-        $pdo = Database::getConnexion();
-        $pdo->beginTransaction();
+        $this->commencer();
 
-        $requete = $pdo->prepare("INSERT INTO cause_echec (nature, type_cause, commentaire, id_projet, id_auteur)
-                                  VALUES ('non_soumission', ?, ?, ?, ?)");
-        $requete->execute([$typeCause, $commentaire, $idProjet, $idAuteur]);
+        $this->ajouterCause($nature, $typeCause, $commentaire, $idProjet, $idAuteur);
 
-        $requete = $pdo->prepare("UPDATE projet SET archive = 1 WHERE id_projet = ?");
-        $requete->execute([$idProjet]);
+        $this->executer("UPDATE projet SET archive = 1 WHERE id_projet = ?", [$idProjet]);
 
-        $pdo->commit();
+        $this->terminer();
     }
 
     // La dernière cause saisie pour un projet (refus ou non-soumission)
     public function getCause($idProjet)
     {
-        $pdo = Database::getConnexion();
-
-        $requete = $pdo->prepare("SELECT nature, type_cause, commentaire
-                                  FROM cause_echec
-                                  WHERE id_projet = ?
-                                  ORDER BY date_saisie DESC, id_cause DESC
-                                  LIMIT 1");
-        $requete->execute([$idProjet]);
-
-        return $requete->fetch();
+        $sql = "SELECT nature, type_cause, commentaire
+                FROM cause_echec
+                WHERE id_projet = ?
+                ORDER BY date_saisie DESC, id_cause DESC
+                LIMIT 1";
+        return $this->lireUn($sql, [$idProjet]);
     }
 
     // ---------- Fiche projet complète ----------
 
-    // Enregistre le dossier du projet (une valeur vide devient NULL dans la base)
-    public function modifierDossier($idProjet, $portee, $type, $budget, $dateDebut, $dateFin)
+    // Enregistre le dossier du projet (NULLIF : une valeur vide devient NULL)
+    public function modifierDossier($idProjet, $dossier)
     {
-        $pdo = Database::getConnexion();
-
         $sql = "UPDATE projet
-                SET portee = ?, type = ?, budget = ?, date_debut = ?, date_fin = ?
+                SET titre = ?, portee = NULLIF(?, ''), type = NULLIF(?, ''), budget = NULLIF(?, ''),
+                    date_debut = NULLIF(?, ''), date_fin = NULLIF(?, '')
                 WHERE id_projet = ?";
 
-        $requete = $pdo->prepare($sql);
-        $requete->execute([
-            $portee == '' ? null : $portee,
-            $type == '' ? null : $type,
-            $budget == '' ? null : $budget,
-            $dateDebut == '' ? null : $dateDebut,
-            $dateFin == '' ? null : $dateFin,
-            $idProjet
-        ]);
+        $this->executer($sql, [$dossier['titre'], $dossier['portee'], $dossier['type'], $dossier['budget'],
+                               $dossier['date_debut'], $dossier['date_fin'], $idProjet]);
     }
 
     // Les partenaires du projet, avec leur pays
     public function getPartenaires($idProjet)
     {
-        $pdo = Database::getConnexion();
-
-        $sql = "SELECT partenaire.nom, partenaire.ville, partenaire.verifie, pays.nom AS pays
+        $sql = "SELECT partenaire.id_partenaire, partenaire.nom, partenaire.ville, partenaire.verifie, pays.nom AS pays
                 FROM projet_partenaire
                 JOIN partenaire ON projet_partenaire.id_partenaire = partenaire.id_partenaire
                 JOIN pays ON partenaire.id_pays = pays.id_pays
-                WHERE projet_partenaire.id_projet = ?
+                WHERE projet_partenaire.id_projet = ? AND partenaire.supprime = 0
                 ORDER BY pays.nom, partenaire.nom";
 
-        $requete = $pdo->prepare($sql);
-        $requete->execute([$idProjet]);
-
-        return $requete->fetchAll();
+        return $this->lireTout($sql, [$idProjet]);
     }
 
     // Les avis des évaluateurs, du plus récent au plus ancien
     public function getAvis($idProjet)
     {
-        $pdo = Database::getConnexion();
-
-        $sql = "SELECT texte, recommandation, categorie, date_commentaire
+        $sql = "SELECT id_commentaire, texte, recommandation, categorie, date_commentaire
                 FROM commentaire_evaluateur
                 WHERE id_projet = ? AND supprime = 0
                 ORDER BY date_commentaire DESC";
 
-        $requete = $pdo->prepare($sql);
-        $requete->execute([$idProjet]);
-
-        return $requete->fetchAll();
+        return $this->lireTout($sql, [$idProjet]);
     }
 }

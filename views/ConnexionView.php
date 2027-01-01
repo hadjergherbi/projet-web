@@ -59,15 +59,28 @@ class ConnexionView
     {
         $messages = [
             'incorrect' => ['erreur', 'Connexion impossible', 'Identifiant ou mot de passe incorrect. Vérifiez-les, puis réessayez.'],
-            'email' => ['info', 'Confirmez votre adresse e-mail', 'Ouvrez le message que nous vous avons envoyé et cliquez sur le lien. Vous pourrez ensuite vous connecter.'],
+            'email' => ['info', 'Confirmez votre adresse e-mail', 'Ouvrez le message que nous vous avons envoyé et cliquez sur le lien. Il a expiré ? <a href="index.php?page=nouveau-lien">Recevoir un nouveau lien</a>.'],
             'attente' => ['info', 'Votre compte attend sa validation', "Un responsable doit valider votre inscription. Revenez vous connecter une fois qu'elle est validée."],
             'refuse' => ['erreur', 'Votre inscription a été refusée', 'Contactez le gestionnaire de votre établissement pour en connaître la raison.'],
-            'desactive' => ['erreur', 'Votre compte est désactivé', "Contactez l'administration de la plateforme pour le réactiver."]
+            'desactive' => ['erreur', 'Votre compte est désactivé', "Contactez le gestionnaire de votre établissement, ou le ministère si vous êtes gestionnaire."]
         ];
 
         if (isset($messages[$cas])) {
             Composants::message($messages[$cas][0], $messages[$cas][1], $messages[$cas][2]);
         }
+    }
+
+    // <details> : le texte s'ouvre au clic, sans JavaScript
+    public function afficherOubli()
+    {
+?>
+            <details class="oubli">
+                <summary>Mot de passe oublié ?</summary>
+                <p><strong>Chercheur :</strong> contactez le gestionnaire de votre établissement.</p>
+                <p><strong>Gestionnaire :</strong> contactez le ministère.</p>
+                <p>Vous recevrez un lien pour choisir vous-même un nouveau mot de passe.</p>
+            </details>
+<?php
     }
 
     // Formulaire de droite
@@ -88,6 +101,8 @@ class ConnexionView
 
                 <button type="submit" class="connexion-bouton">Se connecter</button>
             </form>
+
+            <?php $this->afficherOubli(); ?>
 
             <p class="connexion-bas">Pas encore de compte ? <a href="index.php?page=inscription">Créer un compte</a></p>
         </div>

@@ -138,16 +138,7 @@
     box-shadow: 0 -4px 16px rgba(31, 20, 22, 0.08);
 }
 .barre-droite { display: flex; flex-wrap: wrap; gap: 8px; }
-.bouton-clair, .bouton-vert {
-    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
-    box-sizing: border-box; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
-}
-.bouton-clair { background: #FFFFFF; color: var(--grenat); border: 1px solid #CFC2BF; }
-.bouton-clair:hover { background: var(--pale); }
 .bouton-clair[disabled] { opacity: 0.45; cursor: default; }
-.bouton-vert { background: #059669; color: #FFFFFF; border: 1px solid #059669; }
-.bouton-vert:hover { background: #047857; }
-.bouton-clair:focus-visible, .bouton-vert:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
 
 @media (max-width: 900px) {
     .intention { padding: 24px 16px 0; }

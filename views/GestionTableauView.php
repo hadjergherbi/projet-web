@@ -1,13 +1,8 @@
 <?php
+require_once 'views/Composants.php';
 class GestionTableauView
 {
     public $nomsMois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-
-    public $nomsCauses = [
-        'eligibilite' => 'Éligibilité', 'manque_partenaires' => 'Manque de partenaires',
-        'delais' => 'Délais', 'budget' => 'Budget', 'qualite_scientifique' => 'Qualité scientifique',
-        'criteres_evaluation' => 'Critères d\'évaluation', 'autre' => 'Autre'
-    ];
 
     public function afficher($d)
     {
@@ -42,10 +37,26 @@ class GestionTableauView
         <?php $this->afficherChercheurs($d['chercheursActifs']); ?>
     </div>
 
+    <?php $this->afficherLienPartenaires($d['partenaires']); ?>
+
 </main>
 
 <?php
         require 'views/gabarit/pied.php';
+    }
+
+    // Une ligne sur les partenaires, avec un lien vers la page qui contient la carte
+    public function afficherLienPartenaires($nombres)
+    {
+?>
+    <div class="carte g-atraiter">
+        <span>
+            <strong><?= $nombres['partenaires'] ?> partenaire(s) étranger(s)</strong>
+            dans <?= $nombres['pays'] ?> pays travaillent avec votre établissement.
+        </span>
+        <a href="index.php?page=partenaires" class="bouton-clair">Voir la carte</a>
+    </div>
+<?php
     }
 
     // ==================== Haut de page ====================
@@ -92,10 +103,10 @@ class GestionTableauView
             <?php $this->afficherPointATraiter($enAttente, 'inscription(s) en attente', 'index.php?page=gestion-comptes', 'orange'); ?>
         <?php endif; ?>
         <?php if ($pasPrets > 0): ?>
-            <?php $this->afficherPointATraiter($pasPrets, 'projet(s) pas prêt(s), clôture dans moins de 15 jours', 'index.php?page=gestion-projets', 'orange'); ?>
+            <?php $this->afficherPointATraiter($pasPrets, 'projet(s) pas prêt(s), clôture dans moins de 15 jours', 'index.php?page=gestion-projets&surveiller=1', 'orange'); ?>
         <?php endif; ?>
         <?php if ($bloques > 0): ?>
-            <?php $this->afficherPointATraiter($bloques, 'projet(s) bloqué(s) depuis plus de 30 jours', 'index.php?page=gestion-projets', 'rouge'); ?>
+            <?php $this->afficherPointATraiter($bloques, 'projet(s) bloqué(s) depuis plus de 30 jours', 'index.php?page=gestion-projets&surveiller=1', 'rouge'); ?>
         <?php endif; ?>
     </div>
 <?php
@@ -292,12 +303,12 @@ class GestionTableauView
             <?php else: ?>
                 <ul class="causes">
                     <?php foreach ($causes as $cause): ?>
-                        <?php $this->afficherCause($this->nomsCauses[$cause['type_cause']], $cause['nombre'], $total); ?>
+                        <?php $this->afficherCause(Listes::CAUSES[$cause['type_cause']], $cause['nombre'], $total); ?>
                     <?php endforeach; ?>
                 </ul>
                 <?php $principale = $causes[0]; // la première est la plus fréquente (ORDER BY nombre DESC) ?>
                 <p class="g-piste"><strong>Piste :</strong> la cause la plus fréquente est
-                    « <?= $this->nomsCauses[$principale['type_cause']] ?> »
+                    « <?= Listes::CAUSES[$principale['type_cause']] ?> »
                     (<?= round($principale['nombre'] * 100 / $total) ?> % des échecs). Un accompagnement sur ce point aiderait vos chercheurs.</p>
             <?php endif; ?>
         </section>
@@ -327,9 +338,7 @@ class GestionTableauView
             <p class="g-vide">Aucun appel n'est ouvert en ce moment.</p>
         <?php else: ?>
             <table>
-                <thead>
-                    <tr><th scope="col">Programme</th><th scope="col">Clôture</th><th scope="col">Avancement des projets</th></tr>
-                </thead>
+                <?php Composants::enTetes(['Programme', 'Clôture', 'Avancement des projets']); ?>
                 <tbody>
                     <?php foreach ($appels as $appel): ?>
                         <?php $this->afficherAppel($appel); ?>
@@ -344,7 +353,7 @@ class GestionTableauView
     // Une ligne d'appel, avec la barre « pas prêts / en préparation / soumis »
     public function afficherAppel($appel)
     {
-        $jours = (int) round((strtotime($appel['date_cloture']) - strtotime(date('Y-m-d'))) / 86400);
+        $jours = Composants::joursRestants($appel['date_cloture']);
         $soumis = (int) $appel['nb_soumis'];
         $preparation = (int) $appel['nb_preparation'];
         $pasPrets = $appel['nb_projets'] - $preparation - $soumis;
@@ -352,7 +361,7 @@ class GestionTableauView
                     <tr>
                         <th scope="row"><?= htmlspecialchars($appel['nom']) ?> <?= $appel['annee'] ?>
                             <span class="g-petit"><?= htmlspecialchars($appel['organisme']) ?></span></th>
-                        <td><?= date('d/m/Y', strtotime($appel['date_cloture'])) ?>
+                        <td><?= Composants::date($appel['date_cloture']) ?>
                             <span class="g-jours <?= $jours <= 15 ? 'g-urgent' : '' ?>">J-<?= $jours ?></span></td>
                         <td class="g-avancement">
                             <span class="avancement" aria-hidden="true">
@@ -431,7 +440,7 @@ class GestionTableauView
     // Une ligne de chercheur
     public function afficherChercheur($c)
     {
-        $initiales = mb_strtoupper(mb_substr($c['prenom'], 0, 1) . mb_substr($c['nom'], 0, 1));
+        $initiales = Composants::initiales($c['prenom'] . ' ' . $c['nom']);
         $reussite = ($c['decides'] > 0) ? round($c['acceptes'] * 100 / $c['decides']) . ' %' : '—';
 ?>
                         <tr>

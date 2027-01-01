@@ -1,4 +1,5 @@
 <?php
+require_once 'views/Composants.php';
 class AccueilView
 {
     public function afficher($appels, $projets, $topPays, $chiffres, $resultats)
@@ -108,10 +109,10 @@ class AccueilView
                     <li class="appel">
                         <div class="appel-haut">
                             <h3><?= htmlspecialchars($appel['nom']) ?> <?= $appel['annee'] ?></h3>
-                            <span class="appel-cloture">Clôture le <?= date('d/m/Y', strtotime($appel['date_cloture'])) ?></span>
+                            <span class="appel-cloture">Clôture le <?= Composants::date($appel['date_cloture']) ?></span>
                         </div>
                         <!-- pour préparer un projet, il faut être connecté -->
-                        <p><?= htmlspecialchars($appel['description']) ?></p>
+                        <p><?= htmlspecialchars((string) $appel['description']) ?></p>
                         <a href="index.php?page=connexion" class="bouton bouton-peche">Préparer un projet</a>
                     </li>
 <?php
@@ -211,7 +212,7 @@ class AccueilView
                 <?php foreach ($resultats as $resultat): ?>
                     <li class="resultat">
                         <span class="resultat-nom"><?= htmlspecialchars($resultat['nom']) ?> <?= $resultat['annee'] ?></span>
-                        <span>Annoncés le <?= date('d/m/Y', strtotime($resultat['date_resultats'])) ?></span>
+                        <span>Annoncés le <?= Composants::date($resultat['date_resultats']) ?></span>
                         <span class="resultat-nombre"><?= $resultat['nb_acceptes'] ?> projet(s) accepté(s)</span>
                     </li>
                 <?php endforeach; ?>
@@ -255,7 +256,7 @@ class AccueilView
         $questions = [
             ['Qui peut déposer un projet ?', 'Les chercheurs rattachés à un établissement universitaire, une fois leur compte validé.'],
             ['Comment créer un compte ?', 'Cliquez sur « Créer un compte », remplissez le formulaire, puis attendez la validation de votre compte.'],
-            ['Qui valide mon compte ?', 'Le chercheur est validé par le gestionnaire de son établissement. Le gestionnaire est validé par l\'administrateur du ministère.'],
+            ['Qui valide mon compte ?', 'Le chercheur est validé par le gestionnaire de son établissement. Le compte du gestionnaire est créé par le ministère.'],
             ['Comment participer à un appel ouvert ?', 'Connectez-vous, choisissez un appel ouvert et suivez les étapes du parcours présenté plus haut.'],
             ['Où voir les projets acceptés ?', 'Ils sont affichés publiquement dans la section « Projets acceptés » de cette page.']
         ];

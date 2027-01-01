@@ -106,15 +106,7 @@ class MesProjetsView
         <div class="tableau-defile">
             <table class="tableau">
                 <caption class="sr-only">Mes projets et intentions</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Projet</th>
-                        <th scope="col">Programme</th>
-                        <th scope="col">Statut</th>
-                        <th scope="col">Type</th>
-                        <th scope="col"><span class="sr-only">Actions</span></th>
-                    </tr>
-                </thead>
+                <?php Composants::enTetes(['Projet', 'Programme', 'Statut', 'Type', '<span class="sr-only">Actions</span>']); ?>
                 <tbody id="corps-tableau">
                     <?php foreach ($lignes as $projet): ?>
                         <?php $this->afficherLigne($projet); ?>
@@ -137,7 +129,7 @@ class MesProjetsView
                             <th scope="row" class="cellule-projet">
                                 <a href="<?= $lien ?>"><?= htmlspecialchars($projet['titre']) ?></a>
                                 <span class="cellule-detail">
-                                    N° <?= $projet['id_projet'] ?>, créé le <?= date('d/m/Y', strtotime($projet['date_creation'])) ?>
+                                    N° <?= $projet['id_projet'] ?>, créé le <?= Composants::date($projet['date_creation']) ?>
                                 </span>
                             </th>
                             <td><?= htmlspecialchars($projet['programme']) ?> <?= $projet['annee'] ?></td>

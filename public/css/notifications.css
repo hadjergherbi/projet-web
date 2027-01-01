@@ -1,0 +1,22 @@
+/* ===== La page « Notifications » du chercheur (préfixe o-) ===== */
+.o-groupe { display: flex; flex-direction: column; gap: 8px; }
+.o-groupe h2 { margin: 0; font-size: 16px; font-weight: 600; color: #4B3B3F; }
+.o-liste { margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.o-liste li + li { border-top: 1px solid #F0E7E4; }
+.o-une { display: flex; align-items: baseline; gap: 14px; padding: 16px 20px; color: #1F1416; text-decoration: none; }
+.o-une:hover { background: #FAF7F6; }
+.o-une:focus-visible { outline: 3px solid var(--rose); outline-offset: -3px; }
+.o-une .pastille-point { flex: 0 0 8px; }
+.o-nouvelle { background: #FBF3F1; }
+.o-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.o-texte strong { font-weight: 600; }
+.o-detail { display: block; font-size: 15px; color: #4B3B3F; }
+.o-badge { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #059669; color: #FFFFFF; font-size: 13px; font-weight: 600; }
+.o-date { flex: 0 0 auto; font-size: 14px; color: #6B5F62; }
+.o-vide { margin: 0; padding: 24px; color: #4B3B3F; }
+
+@media (max-width: 600px) {
+    .o-une { flex-wrap: wrap; }
+    .o-texte { flex: 1 1 80%; }
+    .o-date { margin-left: 22px; }
+}

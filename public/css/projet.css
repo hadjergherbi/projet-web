@@ -4,11 +4,6 @@
 .fiche .retour:hover { text-decoration: underline; }
 .compte-rebours { color: #92400E; }
 
-.message-ok {
-    margin: 0; padding: 10px 14px; border-radius: 8px;
-    background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 600;
-}
-
 .fiche .erreur {
     margin: 0 0 16px; padding: 10px 12px; border-radius: 8px;
     background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;
@@ -74,7 +69,7 @@
 
 .note { margin: 0; font-size: 15px; color: #6B5F62; }
 .vide-fiche { margin: 0; padding: 14px 16px; border: 1px dashed #E7DCD9; border-radius: 10px; color: #6B5F62; }
-.conseils, .consignes { margin: 0; padding-left: 20px; color: #4B3B3F; line-height: 1.7; }
+.consignes { margin: 0; padding-left: 20px; color: #4B3B3F; line-height: 1.7; }
 
 .avertissement {
     margin: 0; padding: 10px 14px; border-radius: 8px;
@@ -108,6 +103,11 @@
 .etape-form input:focus, .etape-form select:focus, .etape-form textarea:focus {
     outline: 3px solid var(--rose); border-color: var(--bordeaux);
 }
+/* Le titre prend toute la largeur */
+.champ-fiche:has(#titre) { grid-column: 1 / -1; }
+/* Les deux dates restent sur la même ligne */
+.champ-fiche:has(#date_debut) { grid-column: 1; }
+.etape-contenu form .note { margin-bottom: 16px; }
 .champ-aide { display: block; margin-top: 4px; font-size: 13px; color: #6B5F62; }
 
 .etape-form { display: flex; flex-direction: column; }
@@ -147,14 +147,24 @@
 .bouton-petit:hover { background: var(--pale); }
 .bouton-retirer { color: #B91C1C; }
 
-.ajout-document {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px;
-    border: 1px dashed #CFC2BF; border-radius: 10px; background: #FAF7F6;
-}
-.ajout-texte { flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; }
-.ajout-texte label { font-weight: 600; }
-.ajout-texte span { font-size: 14px; color: #6B5F62; }
-.ajout-texte input[type="file"] { margin-top: 6px; max-width: 100%; font: inherit; font-size: 14px; }
+.etape-contenu h3 { margin: 0; font-size: 16px; font-weight: 600; color: #1F1416; }
+.coupure { padding-top: 20px; border-top: 1px solid #E7DCD9; }
+#zone-nouveau[hidden] { display: none; }
+
+/* Le champ du fichier est invisible : on clique sur son étiquette, qui ressemble à un bouton */
+.ajout-document { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; position: relative; font-size: 14px; color: #6B5F62; }
+.ajout-document input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ajout-document label { cursor: pointer; font-size: 16px; }
+.ajout-document input:focus-visible + label { outline: 3px solid var(--rose); }
+
+/* ---------- Abandonner le projet ---------- */
+.abandon summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: #6B5F62; cursor: pointer; }
+.abandon summary::-webkit-details-marker { display: none; }
+.abandon[open] summary { display: none; }
+.abandon form { padding: 20px 24px; }
+.abandon h3 { margin: 0; font-size: 17px; }
+.abandon p { margin: 4px 0 16px; color: #4B3B3F; }
+.abandon-boutons { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .badge {
     display: inline-block; padding: 2px 10px; border-radius: 999px;

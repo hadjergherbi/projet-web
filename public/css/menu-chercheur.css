@@ -19,6 +19,7 @@
     top: 0;
     align-self: flex-start;
     height: 100vh;
+    overflow-y: auto;   /* si l'écran est petit, le menu défile */
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -47,7 +48,7 @@
     flex-direction: column;
     gap: 4px;
 }
-.menu-liens a {
+.menu-liens a, .menu-groupe summary {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -62,7 +63,7 @@
     text-decoration: none;
     white-space: nowrap;
 }
-.menu-liens a:hover {
+.menu-liens a:hover, .menu-groupe summary:hover {
     background-color: #F3ECEA;
 }
 .menu-liens a[aria-current="page"] {
@@ -71,11 +72,29 @@
     color: var(--grenat);
     font-weight: 600;
 }
-.menu-liens a:focus-visible,
+.menu-liens a:focus-visible, .menu-groupe summary:focus-visible,
 .menu-sortie:focus-visible {
     outline: 3px solid var(--rose);
     outline-offset: 1px;
 }
+
+/* Le nombre de nouvelles notifications */
+.menu-nombre {
+    margin-left: auto; min-width: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 999px;
+    background: #AE3A41; color: #FFFFFF; font-size: 13px; font-weight: 600; line-height: 22px; text-align: center;
+}
+
+/* Le groupe « Gestion » : <details> s'ouvre et se ferme sans JavaScript */
+.menu-groupe summary { cursor: pointer; list-style: none; }
+.menu-groupe summary::-webkit-details-marker { display: none; }
+/* La petite flèche à droite : elle tourne quand le groupe est ouvert */
+.menu-groupe summary::after {
+    content: ""; margin-left: auto; margin-right: 6px; width: 7px; height: 7px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg);
+}
+.menu-groupe[open] summary::after { transform: rotate(45deg); }
+.menu-groupe[open] summary { font-weight: 600; }
+.menu-groupe a { margin: 4px 0 0 20px; }
 
 /* Le bas de la barre : profil + déconnexion */
 .menu-bas {
@@ -209,3 +228,14 @@
 /* La carte de profil en bas du menu est un lien vers « Mon compte » */
 a.menu-profil { text-decoration: none; color: inherit; }
 a.menu-profil:hover { background-color: #FAF7F6; }
+
+/* Message vert après une action réussie (Composants::reussite) */
+.message-ok {
+    margin: 0; padding: 10px 14px; border-radius: 8px;
+    background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-weight: 600;
+}
+
+/* Le lien à transmettre pour choisir un mot de passe */
+.lien-acces { padding: 14px 20px; border: 1px solid #FDE68A; border-radius: 12px; background: #FFFBEB; }
+.lien-acces p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.lien-acces a { color: var(--grenat); font-weight: 600; }

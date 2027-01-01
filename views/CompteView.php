@@ -1,4 +1,5 @@
 <?php
+require_once 'views/Composants.php';
 class CompteView
 {
     public function afficher($profil, $chiffres, $prenom, $nom, $erreursInfos, $erreursMotDePasse, $message)
@@ -12,9 +13,7 @@ class CompteView
 
 <main class="page-chercheur">
 
-    <?php if ($message != ''): ?>
-        <p class="compte-ok" role="status"><?= htmlspecialchars($message) ?></p>
-    <?php endif; ?>
+    <?php Composants::reussite($message); ?>
 
     <?php $this->afficherBandeau($profil); ?>
 
@@ -36,7 +35,7 @@ class CompteView
     // La carte du haut : bande grenat, initiales, nom et établissement
     public function afficherBandeau($profil)
     {
-        $initiales = mb_strtoupper(mb_substr($profil['prenom'], 0, 1) . mb_substr($profil['nom'], 0, 1));
+        $initiales = Composants::initiales($profil['prenom'] . ' ' . $profil['nom']);
 ?>
     <section class="carte bandeau">
         <div class="bandeau-couleur"></div>
@@ -44,7 +43,7 @@ class CompteView
             <span class="bandeau-avatar" aria-hidden="true"><?= $initiales ?></span>
             <div class="bandeau-texte">
                 <h1><?= htmlspecialchars($profil['prenom'] . ' ' . $profil['nom']) ?></h1>
-                <p class="bandeau-etablissement"><?= $_SESSION['role'] == 'gestionnaire' ? 'Gestionnaire' : 'Chercheur' ?> · <?= htmlspecialchars($profil['etablissement'] ?? 'Établissement non renseigné') ?></p>
+                <p class="bandeau-etablissement"><?= $this->texteRole($profil) ?></p>
             </div>
         </div>
     </section>
@@ -107,7 +106,7 @@ class CompteView
             return 'Seuls le prénom et le nom peuvent être modifiés ici.';
         }
 
-        $texte = 'Compte validé le ' . date('d/m/Y', strtotime($profil['date_validation']));
+        $texte = 'Compte validé le ' . Composants::date($profil['date_validation']);
         if ($profil['nom_validateur'] != null) {
             $texte .= ' par ' . htmlspecialchars($profil['prenom_validateur'] . ' ' . $profil['nom_validateur']);
         }
@@ -193,5 +192,16 @@ class CompteView
                     <p class="force-texte" id="force-texte">Au moins 8 caractères.</p>
                 </div>
 <?php
+    }
+
+    // « Chercheur · USTHB », « Gestionnaire · USTHB » ou « Ministère »
+    public function texteRole($profil)
+    {
+        $role = $_SESSION['role'];
+        if ($role == 'admin' || $role == 'super_admin') {
+            return 'Ministère';
+        }
+        $nomRole = ($role == 'gestionnaire') ? 'Gestionnaire' : 'Chercheur';
+        return $nomRole . ' · ' . htmlspecialchars($profil['etablissement'] ?? 'Établissement non renseigné');
     }
 }

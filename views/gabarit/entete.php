@@ -1,10 +1,10 @@
+<?php require_once 'views/Composants.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($titre ?? 'Accueil') ?> — PNSPU</title>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="public/css/style.css?v=<?= filemtime('public/css/style.css') ?>">
     <link rel="stylesheet" href="public/css/menu-chercheur.css?v=<?= filemtime('public/css/menu-chercheur.css') ?>">
     <?php foreach (($styles ?? []) as $style): ?>
@@ -16,8 +16,8 @@
     $pageActuelle = $_GET['page'] ?? '';
     $role = $_SESSION['role'] ?? '';
 
-    // Le menu de gauche s'affiche pour le chercheur et pour le gestionnaire
-    $avecMenu = isset($_SESSION['id_utilisateur']) && ($role === 'porteur' || $role === 'gestionnaire');
+    // Le menu de gauche s'affiche dès qu'on est connecté, quel que soit le rôle
+    $avecMenu = $avecMenu ?? isset($_SESSION['id_utilisateur']);
 
     // Les petites icônes du menu (dessins SVG)
     $icones = [
@@ -27,6 +27,16 @@
         'cloche' => '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
         'personne' => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
         'valider' => '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 12-5"/><path d="m16 19 2 2 4-4"/>',
+        'liste' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M3 15h18"/><path d="M9 10v10"/>',
+        'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>',
+        'alerte' => '<path d="M12 3 2 20h20Z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+        'bulle' => '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 8h8"/><path d="M8 12h5"/>',
+        'agenda' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/>',
+        'batiment' => '<path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M3 10 12 4l9 6Z"/><path d="M10 21v-6h4v6"/>',
+        'groupe' => '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M18 15a7 7 0 0 1 4 6"/>',
+        'bouclier' => '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/>',
+        'corbeille' => '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/>',
+        'reglages' => '<path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h10"/><path d="M18 18h2"/><circle cx="16" cy="18" r="2"/>',
         'plus' => '<path d="M5 12h14"/><path d="M12 5v14"/>'
     ];
 
@@ -37,11 +47,38 @@
         $accueil = 'gestion';
         $liens = [
             ['gestion', 'Tableau de bord', 'tableau', []],
-            ['gestion-comptes', 'Comptes à valider', 'valider', []],
-            ['gestion-projets', 'Projets de l\'établissement', 'dossier', ['projet']],
+            ['gestion-comptes', 'Comptes', 'valider', []],
+            ['gestion-projets', 'Projets de l\'établissement', 'dossier', ['gestion-projet']],
             ['gestion-ajout', 'Ajouter un projet', 'plus', []],
+            ['partenaires', 'Partenaires', 'globe', ['partenaire']],
             ['compte', 'Mon compte', 'personne', []]
         ];
+    } else if ($role === 'admin' || $role === 'super_admin') {
+        $nomEspace = 'Espace ministère';
+        $nomRole = ($role === 'super_admin') ? 'Super administrateur' : 'Administrateur';
+        $accueil = 'admin';
+        $liens = [
+            ['admin', 'Tableau de bord', 'tableau', []],
+            ['national', 'Projets nationaux', 'liste', ['national-projet']],
+            ['partenaires', 'Partenaires', 'globe', ['partenaire']],
+            ['causes', 'Causes d\'échec', 'alerte', []],
+            ['aide', 'Demandes d\'aide', 'bulle', []]
+        ];
+        // Ces pages sont rangées dans « Gestion », qui s'ouvre quand on clique dessus
+        $gestion = [
+            ['programmes', 'Programmes et appels', 'agenda', []],
+            ['etablissements', 'Établissements', 'batiment', []],
+            ['gestionnaires', 'Gestionnaires', 'groupe', []]
+        ];
+        // Deux pages en plus pour le super administrateur
+        if ($role === 'super_admin') {
+            $nomEspace = 'Super administration';
+            $gestion[] = ['administrateurs', 'Administrateurs', 'bouclier', []];
+            $gestion[] = ['corbeille', 'Corbeille', 'corbeille', []];
+        }
+        // Un groupe n'a pas de page : sa première case est vide, et la dernière contient ses liens
+        $liens[] = ['', 'Gestion', 'reglages', $gestion];
+        $liens[] = ['compte', 'Mon compte', 'personne', []];
     } else {
         $nomEspace = 'Espace chercheur';
         $nomRole = 'Chercheur';
@@ -50,7 +87,7 @@
             ['tableau-de-bord', 'Tableau de bord', 'tableau', []],
             ['mes-projets', 'Projets et intentions', 'dossier', ['projet']],
             ['intention', 'Déclarer une intention', 'idee', []],
-            ['notifications', 'Notifications', 'cloche', []],
+            ['notifications', 'Notifications', 'cloche', [], $_SESSION['nb_notifications'] ?? 0],
             ['compte', 'Mon compte', 'personne', []]
         ];
     }
@@ -58,11 +95,6 @@
 
     <?php if ($avecMenu): ?>
 
-    <?php
-    // Initiales pour l'avatar (ex. Amina Benali -> AB)
-    $mots = explode(' ', $_SESSION['nom']);
-    $initiales = mb_strtoupper(mb_substr($mots[0], 0, 1) . mb_substr(end($mots), 0, 1));
-    ?>
     <div class="espace">
 
         <aside class="menu-lateral">
@@ -76,17 +108,23 @@
 
             <nav class="menu-liens" aria-label="<?= $nomEspace ?>">
                 <?php foreach ($liens as $lien): ?>
-                    <?php $actif = ($pageActuelle === $lien[0] || in_array($pageActuelle, $lien[3])); ?>
-                    <a href="index.php?page=<?= $lien[0] ?>" <?php if ($actif): ?>aria-current="page"<?php endif; ?>>
-                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><?= $icones[$lien[2]] ?></svg>
-                        <span><?= $lien[1] ?></span>
-                    </a>
+                    <?php if ($lien[0] != ''): ?>
+                        <?php Composants::lienMenu($lien, $icones, $pageActuelle); ?>
+                    <?php else: ?>
+                        <!-- Un groupe : ouvert si la page actuelle est dedans -->
+                        <details class="menu-groupe" <?php if (in_array($pageActuelle, array_column($lien[3], 0))): ?>open<?php endif; ?>>
+                            <summary><?php Composants::icone($icones[$lien[2]]); ?><span><?= $lien[1] ?></span></summary>
+                            <?php foreach ($lien[3] as $sousLien): ?>
+                                <?php Composants::lienMenu($sousLien, $icones, $pageActuelle); ?>
+                            <?php endforeach; ?>
+                        </details>
+                    <?php endif; ?>
                 <?php endforeach; ?>
             </nav>
 
             <div class="menu-bas">
                 <a href="index.php?page=compte" class="menu-profil">
-                    <span class="avatar" aria-hidden="true"><?= $initiales ?></span>
+                    <span class="avatar" aria-hidden="true"><?= Composants::initiales($_SESSION['nom']) ?></span>
                     <span class="menu-profil-texte">
                         <span class="menu-profil-nom"><?= htmlspecialchars($_SESSION['nom']) ?></span>
                         <span class="menu-profil-role"><?= $nomRole ?></span>
@@ -114,15 +152,8 @@
             </a>
 
             <nav class="compte">
-                <?php if (isset($_SESSION['id_utilisateur'])): ?>
-                    <?php $mots = explode(' ', $_SESSION['nom']); ?>
-                    <span class="avatar" aria-hidden="true"><?= mb_strtoupper(mb_substr($mots[0], 0, 1) . mb_substr(end($mots), 0, 1)) ?></span>
-                    <span class="compte-nom"><?= htmlspecialchars($_SESSION['nom']) ?></span>
-                    <a href="index.php?page=deconnexion" class="bouton bouton-vide">Se déconnecter</a>
-                <?php else: ?>
-                    <a href="index.php?page=inscription" class="bouton bouton-vide">Créer un compte</a>
-                    <a href="index.php?page=connexion" class="bouton bouton-plein">Se connecter</a>
-                <?php endif; ?>
+                <a href="index.php?page=inscription" class="bouton bouton-vide">Créer un compte</a>
+                <a href="index.php?page=connexion" class="bouton bouton-plein">Se connecter</a>
             </nav>
         </div>
     </header>

@@ -232,3 +232,10 @@
     background: var(--pale);
     border: 1.5px solid var(--bordeaux);
 }
+
+.connexion-boite a { color: var(--bordeaux); font-weight: 600; }
+
+/* Mot de passe oublié */
+.oubli { margin-top: 16px; }
+.oubli summary { padding: 10px 0; color: var(--bordeaux); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.oubli p { margin: 4px 0; }

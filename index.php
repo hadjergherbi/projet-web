@@ -1,82 +1,61 @@
 <?php
 session_start();
 
+// Le routeur : chaque page du site => [son contrôleur, la méthode à appeler]
+$routes = [
+    // Pages publiques
+    'accueil' => ['AccueilController', 'index'],
+    'connexion' => ['ConnexionController', 'connexion'],
+    'deconnexion' => ['ConnexionController', 'deconnexion'],
+    'inscription' => ['InscriptionController', 'inscription'],
+    'inscription-ok' => ['InscriptionController', 'inscriptionOk'],
+    'confirmer' => ['InscriptionController', 'confirmer'],
+    'nouveau-lien' => ['InscriptionController', 'nouveauLien'],
+    'invitation' => ['InvitationController', 'index'],
+
+    // Espace chercheur
+    'tableau-de-bord' => ['TableauDeBordController', 'index'],
+    'mes-projets' => ['MesProjetsController', 'index'],
+    'intention' => ['IntentionController', 'index'],
+    'projet' => ['ProjetController', 'index'],
+    'notifications' => ['NotificationsController', 'index'],
+
+    // Espace gestionnaire
+    'gestion' => ['GestionController', 'tableau'],
+    'gestion-comptes' => ['GestionController', 'comptes'],
+    'gestion-projets' => ['GestionProjetsController', 'liste'],
+    'gestion-projet' => ['GestionProjetsController', 'fiche'],
+    'gestion-ajout' => ['GestionProjetsController', 'ajout'],
+
+    // Espace ministère
+    'admin' => ['AdminController', 'index'],
+    'national' => ['NationalController', 'index'],
+    'national-projet' => ['NationalController', 'fiche'],
+    'causes' => ['CausesController', 'index'],
+    'aide' => ['AideController', 'index'],
+    'programmes' => ['ProgrammesController', 'index'],
+    'etablissements' => ['EtablissementsController', 'index'],
+    'gestionnaires' => ['ComptesController', 'gestionnaires'],
+
+    // Seulement le super administrateur
+    'administrateurs' => ['ComptesController', 'administrateurs'],
+    'corbeille' => ['CorbeilleController', 'index'],
+
+    // Pages communes à plusieurs rôles
+    'partenaires' => ['PartenairesController', 'index'],
+    'partenaire' => ['PartenairesController', 'fiche'],
+    'logo' => ['EtablissementsController', 'logo'],
+    'avis' => ['AvisController', 'index'],
+    'compte' => ['CompteController', 'index']
+];
+
 $page = $_GET['page'] ?? 'accueil';
 
-switch ($page) {
-    case 'accueil':
-        require_once 'controllers/AccueilController.php';
-        //pour reconnait la classe de de controlleur on utilise  require_once et nsuite on instancier le controleur et on appelle la methode index
-        $controleur = new AccueilController();
-        $controleur->index();
-        break;
-    case 'connexion':
-        require_once 'controllers/ConnexionController.php';
-        $controller = new ConnexionController();
-        $controller->connexion();
-        break;
-
-    case 'deconnexion':
-        require_once 'controllers/ConnexionController.php';
-        $controller = new ConnexionController();
-        $controller->deconnexion();
-        break;
-    case 'admin':
-        require_once 'controllers/AdminController.php';
-    $controller = new AdminController();
-    $controller->index();
-    break;
-        case 'inscription':
-        require_once 'controllers/InscriptionController.php';
-        $controller = new InscriptionController();
-        $controller->inscription();
-        break;
-        case 'inscription-ok':
-        require_once 'controllers/InscriptionController.php';
-        $controller = new InscriptionController();
-        $controller->inscriptionOk();
-        break;
-    case 'confirmer':
-        require_once 'controllers/InscriptionController.php';
-        $controller = new InscriptionController();
-        $controller->confirmer();
-        break; 
-    case 'tableau-de-bord':
-        require_once 'controllers/TableauDeBordController.php';
-        $controller = new TableauDeBordController();
-        $controller->index();
-        break;
-            case 'mes-projets':
-        require_once 'controllers/MesProjetsController.php';
-        $controller = new MesProjetsController();
-        $controller->index();
-        break;  
-            case 'intention':
-        require_once 'controllers/IntentionController.php';
-        $controller = new IntentionController();
-        $controller->index();
-        break; 
-            case 'projet':
-        require_once 'controllers/ProjetController.php';
-        $controller = new ProjetController();
-        $controller->index();
-        break;
-            case 'compte':
-        require_once 'controllers/CompteController.php';
-        $controller = new CompteController();
-        $controller->index();
-        break;
-            case 'gestion':
-        require_once 'controllers/GestionController.php';
-        $controller = new GestionController();
-        $controller->tableau();
-        break;
-            case 'gestion-comptes':
-        require_once 'controllers/GestionController.php';
-        $controller = new GestionController();
-        $controller->comptes();
-        break;
-        //dans le cas ou on a aucune page on affiche la page introuvable
-    default:
-        ?><h1>Page introuvable</h1><?php
+if (is_string($page) && isset($routes[$page])) {
+    [$classe, $methode] = $routes[$page];
+    require_once "controllers/$classe.php";
+    $controleur = new $classe();
+    $controleur->$methode();
+} else {
+    ?><h1>Page introuvable</h1><?php
 }

@@ -1,4 +1,4 @@
-<?php if (isset($_SESSION['id_utilisateur']) && ($_SESSION['role'] === 'porteur' || $_SESSION['role'] === 'gestionnaire')): ?>
+<?php if ($avecMenu): ?>
 
         </div><!-- fin de .espace-contenu -->
     </div><!-- fin de .espace -->
@@ -38,8 +38,10 @@
 
 <?php endif; ?>
 
+<!-- jQuery est rangé dans le projet : il marche sans Internet -->
+<script src="public/js/jquery.min.js"></script>
 <?php foreach ($scripts ?? [] as $script): ?>
-    <script src="<?= $script ?>"></script>
+    <script src="<?= $script ?>?v=<?= filemtime($script) ?>"></script>
 <?php endforeach; ?>
 </body>
 </html>

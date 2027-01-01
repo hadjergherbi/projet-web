@@ -1,0 +1,30 @@
+/* ===== Page « Demandes d'aide » (préfixe a-). Le reste vient de national.css ===== */
+.a-colonnes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.a-principale { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.a-filtres { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding: 16px 20px; }
+.a-filtres .n-champ { flex: 1 1 150px; }
+#a-filtrer[hidden] { display: none; }
+.a-resume { margin: 0; color: #4B3B3F; }
+
+.a-haut { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.n-bloc .a-reponse { padding: 12px 14px; border-radius: 8px; background: #ECFDF5; border: 1px solid #A7F3D0; }
+
+.a-details summary { list-style: none; }
+.a-details summary::-webkit-details-marker { display: none; }
+.a-form {
+    display: flex; flex-direction: column; gap: 14px; margin-top: 12px; padding: 16px;
+    border: 1px solid #E7DCD9; border-radius: 10px; background: #FAF7F6;
+}
+.a-form textarea {
+    width: 100%; padding: 10px 12px; box-sizing: border-box; resize: vertical;
+    border: 1px solid #CFC2BF; border-radius: 8px; background: #FFFFFF; font: inherit;
+}
+.a-form textarea:focus-visible, .a-details summary:focus-visible { outline: 3px solid var(--rose); outline-offset: 1px; }
+.a-boutons { flex-wrap: wrap; }
+.n-bloc .a-erreur { color: #B91C1C; font-weight: 600; }
+
+.a-type { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.a-barre { display: block; height: 10px; border-radius: 4px; background: #F0E7E4; }
+.a-barre span { display: block; height: 10px; border-radius: 4px; background: #8A2C33; }
+
+@media (max-width: 1100px) { .a-colonnes { grid-template-columns: minmax(0, 1fr); } }

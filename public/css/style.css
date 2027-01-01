@@ -12,6 +12,14 @@
     --bord: #F2D3CB;
 }
 
+/* La police du site, rangée dans le projet : elle marche sans Internet */
+@font-face {
+    font-family: 'Archivo';
+    src: url('../fonts/archivo.woff2') format('woff2');
+    font-weight: 400 800;
+    font-display: swap;
+}
+
 /* Les bases de la page */
 body {
     margin: 0;
@@ -543,16 +551,6 @@ a:focus-visible {
     font-weight: 600;
     color: var(--carmin);
 }
-/* ===== 15. Formulaires et connexion ===== */
-.compte-nom {
-    font-weight: 600;
-    color: var(--grenat);
-}
-
-.formulaire-page {
-    padding: 40px 0;
-}
-
 .formulaire {
     width: 100%;
     max-width: 420px;
@@ -593,33 +591,6 @@ a:focus-visible {
     border-left: 4px solid var(--carmin);
     border-radius: 6px;
     padding: 10px 14px;
-}
-
-/* ===== 16. Espace admin ===== */
-.menu-admin {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 20px;
-}
-
-.menu-admin a {
-    color: var(--grenat);
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.menu-admin a:hover {
-    color: var(--carmin);
-}
-
-.admin-page {
-    padding: 40px 0;
-}
-
-.admin-page h1 {
-    color: var(--grenat);
-    margin-bottom: 10px;
 }
 
 /* Menu de l'espace chercheur */

@@ -1,18 +1,15 @@
 <?php
+require_once 'controllers/Controleur.php';
 require_once 'models/ProgrammeModel.php';
 require_once 'models/ProjetModel.php';
 require_once 'models/PartenaireModel.php';
 require_once 'views/IntentionView.php';
 
-class IntentionController
+class IntentionController extends Controleur
 {
     public function index()
     {
-        // Seul un porteur connecté peut déposer une intention
-        if (($_SESSION['role'] ?? '') != 'porteur') {
-            header('Location: index.php?page=connexion');
-            exit;
-        }
+        $this->exigerRole(['porteur']);
 
         $modeleProgramme = new ProgrammeModel();
         $programmes = $modeleProgramme->getAppelsEnCours();
@@ -29,18 +26,12 @@ class IntentionController
         $erreurs = [];
 
         // Le formulaire a été envoyé
-        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        if ($this->formulaireEnvoye()) {
             $titre = trim($_POST['titre'] ?? '');
             $idProgramme = $_POST['programme'] ?? '';
 
             // Le programme choisi doit être dans la liste des appels ouverts
-            $programmeValide = false;
-            foreach ($programmes as $programme) {
-                if ($programme['id_programme'] == $idProgramme) {
-                    $programmeValide = true;
-                }
-            }
-            if (!$programmeValide) {
+            if (!in_array($idProgramme, array_column($programmes, 'id_programme'))) {
                 $erreurs['programme'] = 'Choisissez un programme ouvert.';
             }
 
@@ -51,17 +42,10 @@ class IntentionController
             }
 
             // Les partenaires cochés : on garde seulement ceux qui existent vraiment
-            $idsExistants = [];
-            foreach ($partenaires as $partenaire) {
-                $idsExistants[$partenaire['id_partenaire']] = true;
-            }
+            // (array_intersect garde les valeurs présentes dans les deux tableaux)
             $envoyes = $_POST['partenaires'] ?? [];
             if (is_array($envoyes)) {
-                foreach ($envoyes as $id) {
-                    if (isset($idsExistants[$id])) {
-                        $partenairesChoisis[] = (int) $id;
-                    }
-                }
+                $partenairesChoisis = array_intersect(array_column($partenaires, 'id_partenaire'), $envoyes);
             }
 
             // Les partenaires ajoutés par le chercheur
@@ -83,8 +67,7 @@ class IntentionController
 
                 $modeleProjet = new ProjetModel();
                 $modeleProjet->creerIntention($_SESSION['id_utilisateur'], $idProgramme, $titre, $partenairesChoisis);
-                header('Location: index.php?page=mes-projets');
-                exit;
+                $this->aller('mes-projets');
             }
         }
 
@@ -94,7 +77,7 @@ class IntentionController
 
     // Lit les partenaires ajoutés (trois listes envoyées par le formulaire)
     // et vérifie chacun. Renvoie un tableau : nom, ville, id_pays, erreur.
-    private function lireNouveaux($pays)
+    public function lireNouveaux($pays)
     {
         $noms = $_POST['nouveaux_noms'] ?? [];
         $villes = $_POST['nouveaux_villes'] ?? [];
@@ -104,11 +87,7 @@ class IntentionController
             return [];
         }
 
-        // Les identifiants de pays qui existent
-        $idsPays = [];
-        foreach ($pays as $p) {
-            $idsPays[$p['id_pays']] = true;
-        }
+        $idsPays = array_column($pays, 'id_pays');
 
         $nouveaux = [];
         foreach ($noms as $i => $nom) {
@@ -121,7 +100,7 @@ class IntentionController
                 $erreur = 'Chaque partenaire ajouté doit avoir un nom et une ville.';
             } elseif (mb_strlen($nom) > 200 || mb_strlen($ville) > 100) {
                 $erreur = 'Le nom (200 caractères) ou la ville (100 caractères) d\'un partenaire est trop long.';
-            } elseif (!isset($idsPays[$idPays])) {
+            } elseif (!in_array($idPays, $idsPays)) {
                 $erreur = 'Le pays d\'un partenaire ajouté n\'est pas valide.';
             }
 

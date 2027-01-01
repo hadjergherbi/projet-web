@@ -1,56 +1,58 @@
 <?php
-require_once 'config/Database.php';
+require_once 'controllers/Controleur.php';
 require_once 'models/UtilisateurModel.php';
 require_once 'views/ConnexionView.php';
-class ConnexionController{
-    public function connexion(){
-        $cas='';
-        $login='';
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $login = trim($_POST['login'] ?? '');
-            $motDePasse = $_POST['mot_de_passe'] ?? '';
 
+class ConnexionController extends Controleur
+{
+    // La première page de chaque rôle
+    public $accueils = [
+        'super_admin' => 'admin', 'admin' => 'admin',
+        'gestionnaire' => 'gestion', 'porteur' => 'tableau-de-bord'
+    ];
+
+    public function connexion()
+    {
+        $cas = '';
+        $login = '';
+
+        if ($this->formulaireEnvoye()) {
+            $login = trim($_POST['login'] ?? '');
             $modele = new UtilisateurModel();
             $utilisateur = $modele->trouverParLogin($login);
+            $cas = $this->verifier($utilisateur, $_POST['mot_de_passe'] ?? '');
 
-            if (!$utilisateur || !password_verify($motDePasse, $utilisateur['mot_de_passe'])) {
-                $cas = 'incorrect';
-            } elseif ($utilisateur['email_verifie'] == 0) {
-                $cas = 'email';
-            } elseif ($utilisateur['statut'] == 'en_attente') {
-                $cas = 'attente';
-            } elseif ($utilisateur['statut'] == 'refuse') {
-                $cas = 'refuse';
-            } elseif ($utilisateur['statut'] != 'valide') {
-                $cas = 'desactive';
-            } else {
+            if ($cas == '') {
                 session_regenerate_id(true);
                 $_SESSION['id_utilisateur'] = $utilisateur['id_utilisateur'];
                 $_SESSION['nom'] = $utilisateur['prenom'] . ' ' . $utilisateur['nom'];
                 $_SESSION['role'] = $utilisateur['role'];
-
-                if ($utilisateur['role'] == 'super_admin' || $utilisateur['role'] == 'admin') {
-                    header('Location: index.php?page=admin');
-                } else if ($utilisateur['role'] == 'porteur') {
-    header('Location: index.php?page=tableau-de-bord');
-} else if ($utilisateur['role'] == 'gestionnaire') {
-    header('Location: index.php?page=gestion');
-} else {
-    header('Location: index.php');
-}
-exit;
-                exit;
+                $this->aller($this->accueils[$utilisateur['role']]);
             }
         }
-        $vue=new ConnexionView();
-        $vue->afficher($cas,$login);
+
+        $vue = new ConnexionView();
+        $vue->afficher($cas, $login);
     }
-    public function deconnexion (){
-        // Ferme la connexion à la base
-        Database::deconnecter();
+
+    // Pourquoi la connexion est refusée ? '' veut dire que tout va bien.
+    public function verifier($utilisateur, $motDePasse)
+    {
+        if (!$utilisateur || !password_verify($motDePasse, $utilisateur['mot_de_passe'])) {
+            return 'incorrect';
+        }
+        if ($utilisateur['email_verifie'] == 0) {
+            return 'email';
+        }
+        // Chaque statut donne un message différent
+        $cas = ['valide' => '', 'en_attente' => 'attente', 'refuse' => 'refuse'];
+        return $cas[$utilisateur['statut']] ?? 'desactive';
+    }
+
+    public function deconnexion()
+    {
+        Database::deconnecter();   // ferme la connexion à la base
         session_destroy();
-        header('Location:index.php');
-        exit;
+        $this->aller('accueil');
     }
 }
-?>
